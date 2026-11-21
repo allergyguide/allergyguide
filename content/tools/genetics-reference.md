@@ -1,7 +1,7 @@
 +++
 title = "Genetic panel testing reference"
 description = "A reference and comparison of common panels and genes tested."
-date = 2026-05-020
+date = 2026-05-20
 draft = false
 
 [taxonomies]
@@ -15,4 +15,4 @@ authors = ["Joshua Yu"]
 </br>
 </br>
 
-{{ genetics-reference() }}
+{{ <genetics_reference /> }}
