@@ -6,7 +6,13 @@
 		"useIgnoreFile": true
 	},
 	"files": {
-		"includes": ["**", "!_legacy_js", "!templates", "!package_abridge.js"]
+		"includes": [
+			"**",
+			"!_legacy_js",
+			"!templates",
+			"!package_abridge.js",
+			"!_ts/**/tests/fixtures"
+		]
 	},
 	"formatter": {
 		"enabled": true,

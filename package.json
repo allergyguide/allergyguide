@@ -16,6 +16,7 @@
 		"lint": "biome check",
 		"lint:fix": "biome check --write",
 		"check:ts": "tsc --noEmit",
+		"refresh:genetics": "tsx scripts/build-genetics.mts && biome format --write static/tool_assets/genetics_reference/genetic_panels.json",
 		"check": "npm run lint:fix && npm run check:ts",
 		"build:core": "tsx scripts/build-fetch-secure-assets.mts && npm run check && vitest run && tsx scripts/build.mts",
 		"serve": "npm i && npm run build:core && zola build && netlify dev",

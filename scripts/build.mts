@@ -1,7 +1,6 @@
 import { execSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { pruneBlobs } from "./build-clean-blobs.mjs";
-import { buildGenetics } from "./build-genetics.mts";
 import { buildMedications } from "./build-medications.mts";
 import { buildTS } from "./build-ts.mjs";
 import { compileTypst, loadTypstBinary } from "./build-typ.mjs";
@@ -53,11 +52,6 @@ console.log("---------------------------\n");
 console.log("-----TYPST LOAD AND COMPILE-----");
 loadTypstBinary();
 await compileTypst(commit_hash);
-console.log("---------------------------\n");
-
-// FETCH GENETICS PANEL DATA
-console.log("-----FETCHING UP TO DATE GENETICS PANEL DATA-----");
-await buildGenetics();
 console.log("---------------------------\n");
 
 // MOVE LEGACY JS INTO static/js
