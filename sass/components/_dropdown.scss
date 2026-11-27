@@ -88,6 +88,7 @@
     b, strong, i, em, a, code, span {
       display: inline;
       vertical-align: baseline;
+      margin: 0; // the theme's nav-menu .dropdown-content adds side margins
     }
 
   }
