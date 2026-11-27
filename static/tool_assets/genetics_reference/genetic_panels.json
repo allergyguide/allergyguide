@@ -6,7 +6,7 @@
 			"shortName": "Blueprint · Immune & Cytopenia",
 			"url": "https://www.blueprintgenetics.com/tests/panels/hematology/comprehensive-immune-and-cytopenia-panel/",
 			"source": "BLUEPRINT",
-			"verifiedOn": "2026-11-27T20:19:13.477Z",
+			"verifiedOn": "2026-11-27T21:19:55.050Z",
 			"genes": [
 				{
 					"hgnc_id": "HGNC:48",
@@ -3291,7 +3291,7 @@
 			"shortName": "Blueprint · PID",
 			"url": "https://blueprintgenetics.com/tests/panels/immunology/primary-immunodeficiency-panel/",
 			"source": "BLUEPRINT",
-			"verifiedOn": "2026-11-27T20:19:16.141Z",
+			"verifiedOn": "2026-11-27T21:19:58.018Z",
 			"genes": [
 				{
 					"hgnc_id": "HGNC:25070",
@@ -5016,7 +5016,7 @@
 			"shortName": "Blueprint · PID + PCD",
 			"url": "https://blueprintgenetics.com/tests/panels/immunology/primary-immunodeficiency-pid-and-primary-ciliary-dyskinesia-pcd-panel/",
 			"source": "BLUEPRINT",
-			"verifiedOn": "2026-11-27T20:19:18.317Z",
+			"verifiedOn": "2026-11-27T21:20:00.232Z",
 			"genes": [
 				{
 					"hgnc_id": "HGNC:25070",
@@ -6979,7 +6979,7 @@
 			"shortName": "Invitae · IEI & Cytopenias",
 			"url": "https://www.invitae.com/providers/test-catalog/test-08104",
 			"source": "INVITAE",
-			"verifiedOn": "2026-11-27T20:19:20.301Z",
+			"verifiedOn": "2026-11-27T21:20:02.568Z",
 			"genes": [
 				{
 					"hgnc_id": "HGNC:16257",
@@ -9905,7 +9905,7 @@
 			"shortName": "Invitae · PID",
 			"url": "https://www.invitae.com/providers/test-catalog/test-08100",
 			"source": "INVITAE",
-			"verifiedOn": "2026-11-27T20:19:21.698Z",
+			"verifiedOn": "2026-11-27T21:20:04.112Z",
 			"genes": [
 				{
 					"hgnc_id": "HGNC:5401",
@@ -12081,7 +12081,7 @@
 			"shortName": "Invitae · CVID",
 			"url": "https://www.invitae.com/providers/test-catalog/test-08112",
 			"source": "INVITAE",
-			"verifiedOn": "2026-11-27T20:19:22.952Z",
+			"verifiedOn": "2026-11-27T21:20:05.469Z",
 			"genes": [
 				{
 					"hgnc_id": "HGNC:9832",

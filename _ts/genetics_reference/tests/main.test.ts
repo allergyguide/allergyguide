@@ -29,6 +29,7 @@ async function mount(search: string, body = snapshotJson) {
 	return document.getElementById("genetics-reference-mount") as HTMLElement;
 }
 
+const PANEL_COUNT = JSON.parse(snapshotJson).panels.length;
 const PID = "blueprint-pid";
 const INVITAE_IEI = "invitae-iei-cytopenias";
 
@@ -53,7 +54,9 @@ describe("genetics reference page", () => {
 
 	it("asks for a panel when none is selected", async () => {
 		const el = await mount("");
-		expect(el.querySelectorAll('input[type="checkbox"]').length).toBe(6);
+		expect(el.querySelectorAll('input[type="checkbox"]').length).toBe(
+			PANEL_COUNT,
+		);
 		expect(el.textContent).toContain("Pick at least one panel");
 	});
 
