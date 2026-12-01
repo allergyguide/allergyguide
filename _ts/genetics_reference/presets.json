@@ -153,13 +153,37 @@
 			"IL6ST",
 			"IL6R",
 			"ZNF341",
-			"PGM3"
+			"PGM3",
+			"CTLA4",
+			"IL2RB",
+			"TYK2",
+			"LYN",
+			"IKZF2",
+			"SOCS1",
+			"RHBDF2",
+			"OSMR",
+			"ZBTB7B"
 		],
-		"notOnAnyPanel": ["CDSN", "DSP", "TBX21", "STAT6", "IL4R"],
+		"notOnAnyPanel": [
+			"CDSN",
+			"DSP",
+			"TBX21",
+			"STAT6",
+			"IL4R",
+			"IKZF2",
+			"SOCS1",
+			"RHBDF2",
+			"OSMR",
+			"ZBTB7B"
+		],
 		"sources": [
 			{
 				"citation": "Pathogenic mechanisms and genes implicated in monogenic allergic diseases (Table 1). PMID 40020536",
 				"url": "https://pubmed.ncbi.nlm.nih.gov/40020536/"
+			},
+			{
+				"citation": "Primary atopic disorders: Monogenic insights into immunity (Table 1). J Hum Immun. 2026;2(4):e20260006",
+				"url": "https://pubmed.ncbi.nlm.nih.gov/42125312/"
 			}
 		]
 	}
