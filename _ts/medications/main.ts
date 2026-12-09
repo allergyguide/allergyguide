@@ -1,44 +1,26 @@
 import { render } from "lit-html";
-import { medCardTemplate, mountMedIndex } from "./components";
-import { type MedicationDatabase, MedicationSchema } from "./schema";
+import {
+	medCardTemplate,
+	mountMedIndex,
+	placeholderCardTemplate,
+	startingIndication,
+} from "./components";
+import { getSavedProvince, PROVINCE_EVENT, setProvince } from "./constants";
+import type { MedicationDatabase } from "./schema";
 
 /**
- * Initializes the medications app by parsing JSON data and mounting lit-html components
+ * Initializes the medications app by fetching the JSON database once and mounting lit-html components
  */
-function initMedications() {
-	// Locate the script tag containing the JSON database
-	const scriptEl = document.getElementById(
-		"med-database-json",
-	) as HTMLScriptElement;
-	if (!scriptEl) {
-		console.log("Medication database template not found on page.");
-		return;
-	}
-
-	const jsonStr =
-		scriptEl.getAttribute("data-json") || scriptEl.textContent || "";
-	let rawData: unknown;
+async function initMedications() {
+	// Already parsed by zod at build time (build-validate-medications.mts writes the parsed output), so no client-side validation
+	let db: MedicationDatabase;
 	try {
-		rawData = JSON.parse(jsonStr);
+		const res = await fetch("/toml/medications.json");
+		if (!res.ok) throw new Error(`HTTP ${res.status}`);
+		db = await res.json();
 	} catch (e) {
-		console.error("Failed to parse medication JSON data", e);
+		console.error("Failed to load medication JSON data", e);
 		return;
-	}
-
-	if (typeof rawData !== "object" || rawData === null) {
-		console.error("Parsed medication JSON is not an object.");
-		return;
-	}
-
-	// Validate database
-	const db: MedicationDatabase = {};
-	for (const [key, val] of Object.entries(rawData as Record<string, unknown>)) {
-		const result = MedicationSchema.safeParse(val);
-		if (result.success) {
-			db[key] = result.data;
-		} else {
-			console.error(`Validation failed for medication: ${key}`, result.error);
-		}
 	}
 
 	// Check for the full Index App mount
@@ -54,40 +36,43 @@ function initMedications() {
 		const drugId = mount.getAttribute("data-drug-id");
 		if (drugId && db[drugId]) {
 			console.log(`Mounting Med Card for ${drugId}`);
-			let currentProv = localStorage.getItem("med-province") || "All";
-			let currentIndication = "All";
+			let currentProv = getSavedProvince();
+			// Popups can start on the page's indication, e.g. the CRSwNP page opens dupilumab on CRSwNP
+			const startInd = startingIndication(
+				db[drugId],
+				mount.getAttribute("data-indication"),
+			);
+			let currentIndication = startInd;
 
 			const renderIsland = () => {
 				render(
 					medCardTemplate(
 						db[drugId],
 						currentProv,
-						(newProv) => {
-							currentProv = newProv;
-							localStorage.setItem("med-province", newProv);
-							document.dispatchEvent(
-								new CustomEvent("med-province-changed", { detail: newProv }),
-							);
-						},
+						setProvince, // the listener below updates currentProv and re-renders
 						currentIndication,
 						(newInd) => {
 							currentIndication = newInd;
 							// This callback exists solely to keep currentIndication in sync
 						},
 						true,
+						startInd,
 					),
 					mount as HTMLElement,
 				);
 			};
 
-			document.addEventListener("med-province-changed", (e: Event) => {
-				currentProv = (e as CustomEvent).detail;
+			document.addEventListener(PROVINCE_EVENT, (e: Event) => {
+				currentProv = (e as CustomEvent<string>).detail;
 				renderIsland();
 			});
 
 			renderIsland();
 		} else if (drugId) {
-			console.warn(`Drug ID ${drugId} not found in database.`);
+			// "placeholder" marks a card not written yet; any other missing ID is likely a typo
+			if (drugId !== "placeholder")
+				console.warn(`Drug ID ${drugId} not found in database.`);
+			render(placeholderCardTemplate(), mount as HTMLElement);
 		}
 	});
 }

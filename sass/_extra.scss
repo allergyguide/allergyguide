@@ -26,6 +26,7 @@
 @use "components/wide_contact_card";
 @use "components/widget_penfast";
 @use "components/medications";
+@use "components/genetics_reference";
 @use "components/admonition";
 @use "components/wip";
 @use "components/spoiler";
@@ -44,9 +45,11 @@
 @use "components/tabs";
 @use "components/popup";
 @use "components/badges";
-@use "components/protected";
 @use "components/ofc_index";
 @use "other/homepage";
+@use "other/topic_index";
+@use "other/article";
+@use "other/app_page";
 @use "components/oit_calculator";
 
 
@@ -55,13 +58,6 @@ pre.language-md {
   white-space: pre-wrap;
   word-break: break-word;
   overflow-wrap: anywhere;
-}
-
-.hl {
-  background-color: yellow;
-  color: black;
-  padding: 0.1rem 0.2rem;
-  border-radius: 0.1rem;
 }
 
 .blur-container {

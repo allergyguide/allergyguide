@@ -1,0 +1,369 @@
+@use "../core/variables" as v;
+@use "../core/typography" as t;
+@use "../core/mixins" as m;
+
+.genetics_reference {
+  .gr-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .gr-meta {
+    color: v.$core-color-ink-muted;
+    font-size: t.$core-font-size-sm;
+  }
+
+  // Setup band: panels beside the gene box on desktop
+  .gr-setup {
+    display: grid;
+    gap: v.$core-space-md;
+    margin-bottom: v.$core-space-md;
+
+    @include m.core-mq("md") {
+      grid-template-columns: 3fr 2fr;
+    }
+  }
+
+  .gr-box {
+    border: 0.0625rem solid v.$core-color-border;
+    border-radius: v.$core-space-2xs;
+    padding: v.$core-space-xs v.$core-space-md v.$core-space-sm;
+    margin: 0;
+    min-width: 0;
+
+    // The shared border token is too faint on the dark background for a box outline
+    :root:not(.switch) & {
+      border-color: color-mix(in oklch, #{v.$core-color-border}, #{v.$core-color-ink} 20%);
+    }
+
+    > legend {
+      font-weight: 600;
+      padding: 0 v.$core-space-2xs;
+    }
+  }
+
+  // Nested fieldset, so screen readers hear the vendor with each panel
+  .gr-vendor {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+  }
+
+  .gr-vendor + .gr-vendor {
+    margin-top: v.$core-space-xs;
+  }
+
+  .gr-vendor-name {
+    padding: 0;
+    font-weight: 600;
+    font-size: t.$core-font-size-xs;
+    color: v.$core-color-ink-muted;
+  }
+
+  .gr-option {
+    display: flex;
+    gap: v.$core-space-xs;
+    align-items: baseline;
+    padding: v.$core-space-3xs 0;
+    font-size: t.$core-font-size-sm;
+    cursor: pointer;
+
+    // Still readable: you need the names to decide which panel to swap out
+    &:has(input:disabled) {
+      color: v.$core-color-ink-muted;
+      cursor: not-allowed;
+    }
+  }
+
+  .gr-genes-col {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+
+    p {
+      margin: v.$core-space-2xs 0;
+    }
+  }
+
+  .gr-preset-sources {
+    margin: v.$core-space-2xs 0 0;
+
+    summary {
+      cursor: pointer;
+      text-decoration: underline dotted;
+    }
+
+    ul {
+      margin: v.$core-space-2xs 0 0;
+      padding-left: v.$core-space-md;
+      font-size: t.$core-font-size-xs;
+    }
+  }
+
+  // Fixed height, not flex: 1, so opening the preset sources grows the box instead of shrinking the textarea
+  .gr-genes {
+    flex: none;
+    height: 10rem;
+    min-height: 6rem;
+    font-family: t.$core-font-mono;
+    resize: vertical;
+  }
+
+  .gr-presets .gr-chips {
+    margin-bottom: 0;
+  }
+
+  .gr-disclaimer {
+    margin: 0 0 v.$core-space-sm;
+    padding: v.$core-space-xs v.$core-space-sm;
+    border-radius: v.$core-space-2xs;
+    background: v.$core-color-surface;
+    font-size: t.$core-font-size-sm;
+  }
+
+  .gr-error {
+    color: v.$core-color-red;
+    font-weight: 600;
+  }
+
+  // Browse filter
+  .gr-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: v.$core-space-2xs;
+    margin-bottom: v.$core-space-sm;
+  }
+
+  .gr-chip {
+    font: inherit;
+    min-height: 1.5rem;
+    font-size: t.$core-font-size-sm;
+    padding: v.$core-space-3xs v.$core-space-sm;
+    border: 0.0625rem solid v.$core-color-border;
+    border-radius: 999px;
+    background: transparent;
+    color: v.$core-color-ink;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      border-color: v.$core-color-primary;
+    }
+
+    &:focus-visible {
+      @include m.core-focus;
+    }
+
+    &[aria-pressed="true"] {
+      background: v.$core-color-primary;
+      border-color: v.$core-color-primary;
+      color: v.$core-color-on-primary;
+      font-weight: 600;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+  }
+
+  .gr-chip-count {
+    font-variant-numeric: tabular-nums;
+    opacity: 0.8;
+  }
+
+  // Matrix. On phones it scrolls inside its own box, so the header and gene column stay in view.
+  // On desktop it doesn't scroll, so the header sticks to the page.
+  .gr-table-wrap {
+    overflow: auto;
+    max-height: 80svh;
+
+    @include m.core-mq("md") {
+      overflow: visible;
+      max-height: none;
+    }
+  }
+
+  .gr-matrix {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: t.$core-font-size-sm;
+    font-variant-numeric: tabular-nums;
+
+    th,
+    td {
+      border-bottom: 0.0625rem solid v.$core-color-border;
+      padding: v.$core-space-2xs v.$core-space-sm;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: v.$core-color-bg;
+      border-bottom-width: 0.125rem;
+    }
+
+    tbody th {
+      font-family: t.$core-font-mono;
+      white-space: nowrap;
+    }
+
+    // Gene column stays put when the matrix scrolls sideways on phones.
+    // Phone only: the solid background would hide the row stripes on desktop, where nothing scrolls.
+    @media (max-width: 47.99rem) {
+      tbody th[scope="row"],
+      thead th:first-child {
+        position: sticky;
+        left: 0;
+        background: v.$core-color-bg;
+      }
+
+      tbody th[scope="row"] {
+        z-index: 1;
+      }
+
+      thead th:first-child {
+        z-index: 3;
+      }
+    }
+  }
+
+  .gr-col-name {
+    font-weight: 600;
+  }
+
+  .gr-col-meta {
+    font-weight: 400;
+    font-size: t.$core-font-size-xs;
+    color: v.$core-color-ink-muted;
+  }
+
+  // core-btn-secondary's border vanishes on striped rows
+  .gr-copy,
+  .gr-pick {
+    border-color: v.$core-color-ink-muted;
+  }
+
+  .gr-copy,
+  .gr-pick {
+    min-height: 1.5rem;
+    padding: 0 v.$core-space-xs;
+  }
+
+  .gr-copy {
+    margin-top: v.$core-space-3xs;
+    font-size: t.$core-font-size-xs;
+  }
+
+  // Full-size targets for fingers
+  @media (pointer: coarse) {
+    .gr-copy,
+    .gr-pick,
+    .gr-chip {
+      min-height: 2.75rem;
+    }
+  }
+
+  .gr-swap {
+    display: inline-grid;
+
+    > span {
+      grid-area: 1 / 1;
+    }
+
+    .gr-off {
+      visibility: hidden;
+    }
+  }
+
+  .gr-present > span[aria-hidden] {
+    color: v.$core-color-green;
+    font-weight: 700;
+  }
+
+  .gr-absent {
+    color: v.$core-color-ink-muted;
+  }
+
+  .gr-vendor-symbol,
+  .gr-note {
+    font-size: t.$core-font-size-xs;
+    color: v.$core-color-ink-muted;
+    max-width: 22rem;
+  }
+
+  .gr-note summary {
+    cursor: pointer;
+    text-decoration: underline dotted;
+  }
+
+  // Names the tool can't resolve: a spanning cell, not a row of dashes
+  .gr-unknown td {
+    color: v.$core-color-ink-muted;
+    font-style: italic;
+
+    a {
+      margin-left: v.$core-space-2xs;
+      font-style: normal;
+    }
+  }
+
+  .gr-pick {
+    margin: v.$core-space-3xs 0 v.$core-space-3xs v.$core-space-2xs;
+    font-style: normal;
+  }
+
+  // A name that also refers to another gene: easy to misread, so the gene cell is tinted and says so
+  .gr-matrix tbody th.gr-has-clash {
+    background: v.$core-color-red-light;
+  }
+
+  .gr-clash {
+    display: flex;
+    gap: v.$core-space-2xs;
+    align-items: baseline;
+    max-width: 14rem;
+    margin-top: v.$core-space-3xs;
+    font-family: t.$core-font-sans;
+    font-size: t.$core-font-size-xs;
+    font-weight: 600;
+    white-space: normal;
+    color: v.$core-color-red;
+
+    .gr-icon {
+      flex: none;
+      margin-right: 0;
+      // Beside the first line when the text wraps
+      align-self: flex-start;
+      margin-top: 0.15em;
+    }
+  }
+
+  .gr-icon {
+    width: 1em;
+    height: 1em;
+    margin-right: v.$core-space-2xs;
+    vertical-align: -0.125em;
+  }
+
+  .gr-footnotes {
+    margin: v.$core-space-xs 0 0;
+    padding-left: v.$core-space-lg;
+    font-size: t.$core-font-size-xs;
+    color: v.$core-color-ink-muted;
+  }
+
+  .gr-footnote-ref {
+    margin-left: v.$core-space-3xs;
+  }
+}

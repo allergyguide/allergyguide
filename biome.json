@@ -10,9 +10,8 @@
 			"**",
 			"!_legacy_js",
 			"!templates",
-			"!netlify/functions/protected-content.js",
-			"!netlify/functions/protected-image.js",
-			"!package_abridge.js"
+			"!package_abridge.js",
+			"!_ts/**/tests/fixtures"
 		]
 	},
 	"formatter": {

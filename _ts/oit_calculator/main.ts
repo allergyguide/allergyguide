@@ -17,7 +17,9 @@ import {
 	determineVaultState,
 	getActiveDEK,
 	lockAndSignOut,
+	setSignedInHook,
 } from "../core/auth/login-client";
+import { handleProfileLoadError } from "../core/auth/profile-load-error";
 import { decryptDocuments, fetchAllEncryptedDocuments } from "../core/data/db";
 import { runCrudTest } from "../core/data/test-crud";
 import { renderAuthUI } from "../core/ui/auth-modals";
@@ -25,12 +27,11 @@ import { VALIDATION_DEBOUNCE_MS } from "./constants";
 import { validateProtocol } from "./core/validator";
 import { loadPublicDatabases, loadUserConfiguration } from "./data/loader";
 import { appState, initializeAppState, workspace } from "./state/instances";
-import {
-	type FoodData,
-	HttpError,
-	type OITBootstrapResponse,
-	type ProtocolData,
-	type Warning,
+import type {
+	FoodData,
+	OITBootstrapResponse,
+	ProtocolData,
+	Warning,
 } from "./types";
 import {
 	renderFoodASettings,
@@ -72,6 +73,18 @@ Decimal.set({ precision: 20, rounding: Decimal.ROUND_HALF_UP });
 let bootstrapPromise: Promise<OITBootstrapResponse> | null = null;
 let encryptedDocsPromise: ReturnType<typeof fetchAllEncryptedDocuments> | null =
 	null;
+
+/** Starts session-only fetches (no DEK needed). Overwrites any stale promises from a previous session */
+const startUserFetches = () => {
+	bootstrapPromise = loadUserConfiguration();
+	bootstrapPromise.catch(() => {});
+
+	encryptedDocsPromise = fetchAllEncryptedDocuments([
+		"custom_food",
+		"custom_protocol",
+	]);
+	encryptedDocsPromise.catch(() => {});
+};
 
 // 1. Create the hydration callback
 export const handleSuccessfulAuth = async () => {
@@ -122,36 +135,12 @@ export const handleSuccessfulAuth = async () => {
 				appState.setSyncStatus("error");
 			});
 	} catch (e) {
-		// Revert the local identity silently (pass null so it doesn't redirect) on any failure
-		await lockAndSignOut(null);
-
-		let userFacingMessage =
-			"An unexpected error occurred while loading your profile.";
-
-		if (e instanceof HttpError) {
-			if (e.statusCode === 401) {
-				console.debug("No active session or token expired:", e);
-				userFacingMessage = "Your session has expired. Please log in again.";
-			} else if (e.statusCode === 403) {
-				console.debug("Failed to load user config (Not Provisioned):", e);
-				userFacingMessage =
-					"Login successful, but this account lacks access to the OIT Calculator.";
-			} else if (e.statusCode >= 500) {
-				console.warn("User load failed (Server Error):", e);
-				userFacingMessage =
-					"Server error retrieving your profile. Please try again later.";
-			} else {
-				console.warn(`User load failed (${e.statusCode}):`, e);
-			}
-		} else {
-			// Non-HTTP error (e.g., TypeError from JSON parsing, Network drop)
-			console.error("Undefined err in handleSuccessfulAuth: ", e);
-			userFacingMessage =
-				"Network or connection error. Please check your internet and try again.";
-		}
-
-		// Keep the modal open and show the error!
-		renderAuthUI("LOGIN", handleSuccessfulAuth, userFacingMessage);
+		await handleProfileLoadError(
+			e,
+			"the OIT Calculator",
+			(isLoggedIn, email) => appState.setAuthState(isLoggedIn, email),
+			handleSuccessfulAuth,
+		);
 	} finally {
 		// Ensure the promise is cleared regardless of success or failure
 		// so subsequent auth changes (e.g. logout then login or retries) get fresh data
@@ -180,17 +169,10 @@ async function initializeCalculator(): Promise<void> {
 	const {
 		data: { session },
 	} = await sessionPromise;
-	if (session) {
-		// start network fetch without waiting for DEK
-		bootstrapPromise = loadUserConfiguration();
-		bootstrapPromise.catch(() => {});
-
-		encryptedDocsPromise = fetchAllEncryptedDocuments([
-			"custom_food",
-			"custom_protocol",
-		]);
-		encryptedDocsPromise.catch(() => {});
-	}
+	// start network fetch without waiting for DEK
+	if (session) startUserFetches();
+	// On fresh login, start them as soon as Supabase sign-in returns
+	setSignedInHook(startUserFetches);
 
 	const [publicData, vaultState] = await Promise.all([
 		publicDataPromise,
@@ -242,7 +224,7 @@ async function initializeCalculator(): Promise<void> {
 		// Force UI refresh if protocol exists
 		const p = workspace.getActive().getProtocol();
 		if (p) {
-			cachedWarnings = validateProtocol(p);
+			cachedWarnings = validateProtocol(p, appState?.getStandardFoods());
 			renderProtocolTable(
 				p,
 				workspace.getActive().getCustomNote(),
@@ -275,64 +257,7 @@ async function initializeCalculator(): Promise<void> {
 		renderAuthUI("UNLOCK", handleSuccessfulAuth);
 	} else if (vaultState === "UNLOCKED") {
 		// 3. Fully Authenticated and Decrypted! Load the user data.
-		renderAuthUI("HIDDEN");
-
-		try {
-			if (!bootstrapPromise) {
-				// Fallback just in case (e.g. session was briefly false but vault unlocked, edge case)
-				bootstrapPromise = loadUserConfiguration();
-			}
-
-			const userData = await bootstrapPromise;
-
-			appState.addProvisionedData(
-				userData.provisioned_foods,
-				userData.provisioned_protocols,
-				userData.handouts,
-			);
-
-			appState.setAuthState(true, userData.email);
-
-			// Start background processing of custom assets
-			appState.setSyncStatus("loading");
-			const dek = getActiveDEK();
-
-			if (!encryptedDocsPromise) {
-				encryptedDocsPromise = fetchAllEncryptedDocuments([
-					"custom_food",
-					"custom_protocol",
-				]);
-			}
-
-			encryptedDocsPromise
-				.then(async (encryptedRows) => {
-					const [customFoods, customProtocols] = await Promise.all([
-						decryptDocuments<FoodData>(encryptedRows, dek, "custom_food"),
-						decryptDocuments<ProtocolData>(
-							encryptedRows,
-							dek,
-							"custom_protocol",
-						),
-					]);
-					appState.setUserData(
-						customFoods.map((doc) => doc.data),
-						customProtocols.map((doc) => doc.data),
-					);
-					appState.setSyncStatus("success");
-				})
-				.catch((err) => {
-					console.error("Failed to load custom assets:", err);
-					appState.setSyncStatus("error");
-				});
-		} catch {
-			console.error(
-				"Failed to load provisioned assets. User may not have access.",
-			);
-			// Optionally handle 403s here
-		} finally {
-			bootstrapPromise = null; // Clear it for subsequent re-auths
-			encryptedDocsPromise = null;
-		}
+		await handleSuccessfulAuth();
 	}
 
 	// Initialize global delegated events (settings, table, dosing, misc)
@@ -376,7 +301,10 @@ async function initializeCalculator(): Promise<void> {
 				// first tho, render immediately with cached warnings to keep math snappy but colors stable
 
 				validationTimer = window.setTimeout(() => {
-					cachedWarnings = validateProtocol(protocol);
+					cachedWarnings = validateProtocol(
+						protocol,
+						appState?.getStandardFoods(),
+					);
 					renderProtocolTable(protocol, note, cachedWarnings);
 
 					updateWarnings(protocol, appState.warningsPageURL, cachedWarnings);
@@ -384,7 +312,10 @@ async function initializeCalculator(): Promise<void> {
 				}, VALIDATION_DEBOUNCE_MS);
 			} else {
 				// INSTANT PATH (Structural, History, Load), no debounce needed
-				cachedWarnings = validateProtocol(protocol);
+				cachedWarnings = validateProtocol(
+					protocol,
+					appState?.getStandardFoods(),
+				);
 				renderProtocolTable(protocol, note, cachedWarnings);
 				updateWarnings(protocol, appState.warningsPageURL, cachedWarnings);
 			}

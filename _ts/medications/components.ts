@@ -1,17 +1,22 @@
 import DOMPurify from "dompurify";
 import fuzzysort from "fuzzysort";
-import { html, nothing, type TemplateResult } from "lit-html";
+import { html, nothing, render, type TemplateResult } from "lit-html";
 import { repeat } from "lit-html/directives/repeat.js";
 import { unsafeHTML } from "lit-html/directives/unsafe-html.js";
 import { marked } from "marked";
 import {
-	type Dose,
-	type DoseAdjustment,
-	type Medication,
-	type MedicationCoverage,
-	type MedicationDatabase,
-	ProvinceEnum,
+	getSavedProvince,
+	PROVINCE_EVENT,
+	PROVINCES,
 	STATUS_CSS_MAP,
+	setProvince,
+} from "./constants";
+import type {
+	Dose,
+	DoseAdjustment,
+	Medication,
+	MedicationCoverage,
+	MedicationDatabase,
 } from "./schema";
 
 /**
@@ -36,13 +41,40 @@ const Accordion = (
 	</details>
 `;
 
+/**
+ * Render a titled card section: an accordion when there is a body, a static row when there is only a summary, nothing otherwise
+ *
+ * @param title - Section title
+ * @param summary - Inline summary shown after the title (pass rendered markdown or a plain string)
+ * @param body - Accordion content; omit for a static row
+ */
+const Section = (
+	title: string,
+	summary: string | TemplateResult | typeof nothing | undefined,
+	body?: TemplateResult,
+) => {
+	const hasSummary = !!summary && summary !== nothing;
+	const label = html`${title}${hasSummary ? html` <span class="ae-inline-summary">— ${summary}</span>` : nothing}`;
+	if (body) return Accordion(label, body);
+	if (!hasSummary) return nothing;
+	return html`
+		<div class="med-accordion no-content">
+			<div class="summary-static">
+				<span class="title">${label}</span>
+			</div>
+		</div>
+	`;
+};
+
 // Configure marked to render all links with target="_blank" and rel="noopener noreferrer"
 marked.use({
 	renderer: {
-		link({ href, title, text }) {
+		link({ href, title, tokens }) {
+			// Render the link text from its tokens: `text` is raw markdown, so `[**x**](url)` would show the asterisks
+			const inner = this.parser.parseInline(tokens);
 			const cleanHref = href || "";
 			const titleAttr = title ? ` title="${title}"` : "";
-			return `<a href="${cleanHref}" target="_blank" rel="noopener noreferrer"${titleAttr}>${text}</a>`;
+			return `<a href="${cleanHref}" target="_blank" rel="noopener noreferrer"${titleAttr}>${inner}</a>`;
 		},
 	},
 });
@@ -79,34 +111,16 @@ function renderMarkdownBlock(
 
 /**
  * Format a raw monograph URL into a clean, human-readable date string
- * Expected format: [drugname]-[YYYY]-[MM].pdf or [drugname]-[YYYY]-[MM]-[suffix].pdf
+ * Expected format: [drugname]-[YYYY]-[MM].pdf or [drugname]-[YYYY]-[MM]-[suffix].pdf (drug names may contain hyphens)
  *
  * @param url - The path to the monograph PDF
- * @returns {string} Formatted date (e.g. "2025-01" or "2025-01 (v2)")
+ * @returns {string} Formatted date (e.g. "2025-01" or "2025-01 (v2)"), or the file name if it doesn't match
  */
 function formatMonographName(url: string): string {
-	try {
-		const filename = url.substring(url.lastIndexOf("/") + 1);
-		const basename = filename.split(".")[0] || filename;
-
-		const parts = basename.split("-");
-
-		// If it matches our expected [drug]-[YYYY]-[MM] format
-		if (parts.length >= 3) {
-			const year = parts[1];
-			const month = parts[2];
-
-			// Handle the rare case of a suffix (e.g., v2)
-			const suffix = parts.length > 3 ? ` (${parts.slice(3).join("-")})` : "";
-
-			return `${year}-${month}${suffix}`;
-		}
-
-		// Fallback if the name doesn't match the standard
-		return basename;
-	} catch (_e) {
-		return "Monograph Link";
-	}
+	const filename = url.substring(url.lastIndexOf("/") + 1);
+	const match = filename.match(/-(\d{4}-\d{2})(?:-([^.]+))?\.pdf$/i);
+	if (!match) return filename.replace(/\.pdf$/i, "");
+	return match[2] ? `${match[1]} (${match[2]})` : match[1];
 }
 
 /**
@@ -118,6 +132,7 @@ function formatMonographName(url: string): string {
  * @param selectedIndication - The currently selected indication filter ('All' or a canonical indication string)
  * @param onIndicationChange - Callback fired when indication selection changes
  * @param isStandalone - Whether the card is rendered as a standalone island
+ * @param initialAEIndication - Indication the AE pills start on. Fixed for the card's life, so re-renders never undo the reader's AE choice
  * @returns {TemplateResult} The complete medication card template
  */
 export function medCardTemplate(
@@ -127,8 +142,11 @@ export function medCardTemplate(
 	selectedIndication: string = "All",
 	onIndicationChange?: (ind: string) => void,
 	isStandalone: boolean = false,
+	initialAEIndication: string = "All",
 ): TemplateResult {
-	const indications = Array.from(new Set(med.doses.map((d) => d.indication)));
+	const indications = Array.from(
+		new Set(med.doses.flatMap((d) => d.indication)),
+	);
 	const showPills = indications.length >= 4;
 	return html`
 		<div class="med-card">
@@ -194,13 +212,13 @@ export function medCardTemplate(
 			</div>
 
 			${
-				(med.pearls && med.pearls.length > 0) || med.ix_before || med.ix_ongoing
+				med.pearls.length > 0 || med.ix_before || med.ix_ongoing
 					? html`
 				<div class="med-pearls">
-					<div class="pearls-title"><strong>${med.pearls && med.pearls.length > 0 ? (med.ix_before || med.ix_ongoing ? "Clinical Pearls & Monitoring" : "Clinical Pearls") : "Monitoring"}</strong></div>
+					<div class="pearls-title"><strong>${med.pearls.length > 0 ? (med.ix_before || med.ix_ongoing ? "Clinical Pearls & Monitoring" : "Clinical Pearls") : "Monitoring"}</strong></div>
 					
 					${
-						med.pearls && med.pearls.length > 0
+						med.pearls.length > 0
 							? html`
 						<ul class="pearls-list">
 							${med.pearls.map((p) => html`<li>${renderMarkdown(p)}</li>`)}
@@ -225,78 +243,41 @@ export function medCardTemplate(
 			}
 
 			<div class="med-accordions">
-				${
-					med.severe_side_effects ||
-					(med.side_effects && med.side_effects.length > 0)
-						? Accordion(
-								html`Adverse Events <span class="ae-inline-summary">— ${renderMarkdown(med.side_effects_summary) || "See details"}</span>`,
-								renderAEContent(med),
-							)
-						: med.side_effects_summary
-							? html`
-					<div class="med-accordion no-content">
-						<div class="summary-static">
-							<span class="title">Adverse Events <span class="ae-inline-summary">— ${med.side_effects_summary}</span></span>
-						</div>
-					</div>
-				`
-							: nothing
-				}
+				${Section(
+					"Adverse Events",
+					renderMarkdown(med.side_effects_summary),
+					med.severe_side_effects || med.side_effects.length > 0
+						? renderAEContent(med, indications, initialAEIndication)
+						: undefined,
+				)}
 
-				${
+				${Section(
+					"Severe Interactions",
+					med.interactions_summary,
 					med.severe_interactions
-						? Accordion(
-								med.interactions_summary
-									? html`Severe Interactions <span class="ae-inline-summary">— ${med.interactions_summary}</span>`
-									: "Severe Interactions",
-								html`
-					<div class="markdown-body">
-						${renderMarkdownBlock(med.severe_interactions)}
-					</div>
-				`,
+						? html`<div class="markdown-body">${renderMarkdownBlock(med.severe_interactions)}</div>`
+						: undefined,
+				)}
+
+				${Section(
+					"Coverage/Pricing",
+					med.estimated_cost,
+					med.coverage.length > 0
+						? renderCoverageTable(
+								med.coverage,
+								indications,
+								selectedProvince,
+								onProvinceChange,
+								isStandalone,
 							)
-						: med.interactions_summary
-							? html`
-					<div class="med-accordion no-content">
-						<div class="summary-static">
-							<span class="title">Severe Interactions <span class="ae-inline-summary">— ${med.interactions_summary}</span></span>
-						</div>
-					</div>
-				`
-							: nothing
-				}
-
-
-
-				${
-					med.coverage && med.coverage.length > 0
-						? Accordion(
-								med.estimated_cost
-									? html`Coverage/Pricing <span class="ae-inline-summary">— ${med.estimated_cost}</span>`
-									: "Coverage/Pricing",
-								renderCoverageTable(
-									med.coverage,
-									selectedProvince,
-									onProvinceChange,
-									isStandalone,
-								),
-							)
-						: med.estimated_cost
-							? html`
-					<div class="med-accordion no-content">
-						<div class="summary-static">
-							<span class="title">Coverage/Pricing <span class="ae-inline-summary">— ${med.estimated_cost}</span></span>
-						</div>
-					</div>
-				`
-							: nothing
-				}
+						: undefined,
+				)}
 
 				${
 					med.pregnancy ||
 					med.half_life ||
 					med.abbreviations ||
-					(med.monograph_links && med.monograph_links.length > 0)
+					med.monograph_links.length > 0
 						? Accordion(
 								"Misc",
 								html`
@@ -304,7 +285,7 @@ export function medCardTemplate(
 						${med.pregnancy ? html`<div class="pharm-item"><strong>Pregnancy:</strong> ${renderMarkdown(med.pregnancy)}</div>` : nothing}
 						${med.half_life ? html`<div class="pharm-item"><strong>Half-life:</strong> ${renderMarkdown(med.half_life)}</div>` : nothing}
 						${
-							med.monograph_links && med.monograph_links.length > 0
+							med.monograph_links.length > 0
 								? html`<div class="pharm-item"><strong>Monographs:</strong> 
 							${med.monograph_links.map((link, idx) => html`<a href="${link}" target="_blank" rel="noopener noreferrer">${formatMonographName(link)}</a>${idx < med.monograph_links.length - 1 ? " | " : ""}`)}
 						</div>`
@@ -316,20 +297,86 @@ export function medCardTemplate(
 						: nothing
 				}
 			</div>
-			${
-				med.authors
-					? html`<div class="med-footer">
-						${med.authors.primary ? html`<span>Updated by: ${med.authors.primary}</span>` : nothing}
-						${med.authors.editors ? html`<span> | Ed: ${med.authors.editors}</span>` : nothing}
-					</div>`
-					: nothing
-			}
+			${renderFooter(med)}
 		</div>
 	`;
 }
 
+/** Credits and last-updated date; each part shows only when present */
+function renderFooter(med: Medication): TemplateResult | typeof nothing {
+	const parts = [
+		med.authors?.primary && `Updated by: ${med.authors.primary}`,
+		med.authors?.editors && `Ed: ${med.authors.editors}`,
+		med.authors?.staff && `Reviewed by: ${med.authors.staff}`,
+		med.updated && `Last updated: ${med.updated}`,
+	].filter((p): p is string => !!p);
+	if (parts.length === 0) return nothing;
+	return html`<div class="med-footer">${parts.map((p, i) => html`<span>${i > 0 ? " | " : ""}${p}</span>`)}</div>`;
+}
+
+/**
+ * Whether an element tagged with `data-indications` (a JSON list) shows under the selected pill.
+ * Exact match; an empty list means "applies to all indications"
+ */
+const showsForIndication = (el: Element, ind: string) =>
+	appliesTo(JSON.parse(el.getAttribute("data-indications") ?? "[]"), ind);
+
+/** Same rule for data: an empty or missing list applies to every indication */
+const appliesTo = (inds: string[] | undefined, ind: string) =>
+	ind === "All" || !inds?.length || inds.includes(ind);
+
+/**
+ * The indication a card starts on, from the page's `indication` argument.
+ * Must exactly match one of the drug's dose indications; anything else falls back to "All" so a typo never hides doses
+ */
+export function startingIndication(
+	med: Medication,
+	requested?: string | null,
+): string {
+	if (!requested) return "All";
+	if (med.doses.some((d) => d.indication.includes(requested))) return requested;
+	console.warn(
+		`Unknown indication "${requested}" for ${med.display_name}; showing All`,
+	);
+	return "All";
+}
+
+/** `<option>` list for a province select: "All Provinces" followed by each province */
+const provinceOptions = (selected: string) =>
+	["All", ...PROVINCES].map(
+		(p) =>
+			html`<option value="${p}" ?selected=${p === selected}>${p === "All" ? "All Provinces" : p}</option>`,
+	);
+
+/**
+ * Coverage rules that apply in one province. A rule without `province` applies everywhere, but a
+ * province-specific rule overrides it for the indications it names (no `indication` = all indications).
+ * A general rule stays visible if it still applies to at least one indication the specific rules don't cover.
+ */
+export function filterCoverageForProvince(
+	coverage: MedicationCoverage[],
+	indications: string[],
+	province: string,
+): MedicationCoverage[] {
+	const applies = coverage.filter(
+		(c) => !c.province || (c.province as string[]).includes(province),
+	);
+	const specific = applies.filter((c) => c.province);
+	if (specific.length === 0) return applies;
+	const coversAll = specific.some((c) => !c.indication);
+	const covered = new Set(specific.flatMap((c) => c.indication ?? []));
+	return applies.filter(
+		(c) =>
+			c.province ||
+			!(
+				coversAll || (c.indication ?? indications).every((i) => covered.has(i))
+			),
+	);
+}
+
 function renderCoverageTable(
 	coverage: MedicationCoverage[],
+	indications: string[],
 	selectedProvince: string,
 	onProvinceChange?: (p: string) => void,
 	isStandalone: boolean = false,
@@ -337,12 +384,7 @@ function renderCoverageTable(
 	const filtered =
 		selectedProvince === "All"
 			? coverage
-			: coverage.filter(
-					(c: MedicationCoverage) =>
-						!c.province || (c.province as string[]).includes(selectedProvince),
-				);
-
-	const provOptions = ["All", ...ProvinceEnum.options];
+			: filterCoverageForProvince(coverage, indications, selectedProvince);
 
 	const handleProvChange = (e: Event) => {
 		const val = (e.target as HTMLSelectElement).value;
@@ -360,7 +402,7 @@ function renderCoverageTable(
 		<div class="coverage-controls">
 			<label><strong>Province:</strong>
 				<select @change=${handleProvChange} .value=${selectedProvince}>
-					${provOptions.map((p) => html`<option value="${p}" ?selected=${p === selectedProvince}>${p === "All" ? "All Provinces" : p}</option>`)}
+					${provinceOptions(selectedProvince)}
 				</select>
 			</label>
 		</div>`
@@ -449,17 +491,16 @@ function renderCoverageTable(
 /**
  * Derive the subset of canonical indication strings (from doses) that have at least one matching adverse-event rate entry. Used to build AE filter pills
  *
- * Matching is done via String.includes() — AE rate labels are freeform sub-labels
- * (e.g. "Asthma (200mg q2w)") that must contain the canonical string.
+ * Exact match on the rate's `indication` list. Rates without an indication apply to all and don't create pills.
  *
  * @param med - The Medication data object
+ * @param indications - Canonical indication strings, in dose order
  * @returns Ordered array of canonical indication strings that have AE data
  */
-function getAEIndications(med: Medication): string[] {
-	const canonical = Array.from(new Set(med.doses.map((d) => d.indication)));
-	return canonical.filter((ind) =>
-		(med.side_effects ?? []).some((se) =>
-			se.rates.some((rate) => rate.indication.includes(ind)),
+function getAEIndications(med: Medication, indications: string[]): string[] {
+	return indications.filter((ind) =>
+		med.side_effects.some((se) =>
+			se.rates.some((rate) => rate.indication?.includes(ind)),
 		),
 	);
 }
@@ -468,11 +509,26 @@ function getAEIndications(med: Medication): string[] {
  * Render the full Adverse Events accordion content, including optional indication filter pills when the drug has ≥4 canonical indications with AE data
  *
  * @param med - The Medication data object
+ * @param indications - Canonical indication strings, in dose order
  * @returns {TemplateResult} The AE accordion body
  */
-function renderAEContent(med: Medication): TemplateResult {
-	const aeIndications = getAEIndications(med);
+function renderAEContent(
+	med: Medication,
+	indications: string[],
+	initialIndication: string,
+): TemplateResult {
+	// comparator_name is set per symptom; if symptoms use different comparators, label each value instead of trusting one header
+	const comparatorOf = (se: Medication["side_effects"][number]) =>
+		se.comparator_name || "Placebo";
+	const comparatorNames = new Set(med.side_effects.map(comparatorOf));
+	const mixedComparators = comparatorNames.size > 1;
+	const aeIndications = getAEIndications(med, indications);
 	const showAEPills = aeIndications.length >= 4;
+	// Start on the card's indication only when it has its own AE pill; otherwise all rows show
+	const startAE =
+		showAEPills && aeIndications.includes(initialIndication)
+			? initialIndication
+			: "All";
 
 	const handleAEFilter = (e: Event, ind: string) => {
 		const btn = e.currentTarget as HTMLElement;
@@ -485,19 +541,17 @@ function renderAEContent(med: Medication): TemplateResult {
 		});
 		btn.classList.add("active");
 
-		// Filter AE rows using includes() matching per symptom group
+		// Filter AE rows per symptom group (exact match; rows for all indications always show)
 		content
 			.querySelectorAll(".ae-table tbody.ae-symptom-group")
 			.forEach((tbody) => {
 				const rows = Array.from(
-					tbody.querySelectorAll("tr[data-indication]"),
+					tbody.querySelectorAll("tr[data-indications]"),
 				) as HTMLElement[];
 
 				// Show/hide rows based on filter
 				rows.forEach((row) => {
-					const rowInd = row.getAttribute("data-indication") ?? "";
-					row.style.display =
-						ind === "All" || rowInd.includes(ind) ? "" : "none";
+					row.style.display = showsForIndication(row, ind) ? "" : "none";
 				});
 
 				// Identify visible rows in this symptom group
@@ -534,10 +588,10 @@ function renderAEContent(med: Medication): TemplateResult {
 			showAEPills
 				? html`
 				<div class="ae-filter-pills">
-					<button class="pill active" @click=${(e: Event) => handleAEFilter(e, "All")}>All</button>
+					<button class="pill ${startAE === "All" ? "active" : ""}" @click=${(e: Event) => handleAEFilter(e, "All")}>All</button>
 					${aeIndications.map(
 						(ind) =>
-							html`<button class="pill" @click=${(e: Event) => handleAEFilter(e, ind)}>${ind}</button>`,
+							html`<button class="pill ${startAE === ind ? "active" : ""}" @click=${(e: Event) => handleAEFilter(e, ind)}>${ind}</button>`,
 					)}
 				</div>
 			`
@@ -545,7 +599,7 @@ function renderAEContent(med: Medication): TemplateResult {
 		}
 
 		${
-			med.side_effects && med.side_effects.length > 0
+			med.side_effects.length > 0
 				? html`
 				<div class="table-responsive-wrapper">
 				<table class="med-dose-table ae-table">
@@ -554,34 +608,39 @@ function renderAEContent(med: Medication): TemplateResult {
 							<th>Symptom</th>
 							<th>Indication</th>
 							<th>Drug</th>
-							<th>${med.side_effects[0]?.comparator_name || "Placebo"}</th>
+							<th>${mixedComparators ? "Comparator" : (comparatorNames.values().next().value ?? "Placebo")}</th>
 						</tr>
 					</thead>
 					${med.side_effects.map(
 						(se) => html`
 						<tbody class="ae-symptom-group">
 							${se.rates.map((rate, idx) => {
-								const isLast = idx === se.rates.length - 1;
+								// Same symptom-cell rules as handleAEFilter, applied to the rows visible at start
+								const shown = se.rates.map((r) =>
+									appliesTo(r.indication, startAE),
+								);
+								const pos = shown.slice(0, idx).filter(Boolean).length;
+								const visibleCount = shown.filter(Boolean).length;
 								const trClass = idx === 0 ? "ae-row-first" : "ae-row-cont";
 								const cellClasses = [
 									"ae-sym-cell",
-									idx > 0 ? "ae-hide-symptom" : "",
-									!isLast ? "ae-no-border" : "",
+									pos > 0 ? "ae-hide-symptom" : "",
+									pos < visibleCount - 1 ? "ae-no-border" : "",
 								]
 									.filter(Boolean)
 									.join(" ");
 
 								return html`
-									<tr data-indication="${rate.indication}" class="${trClass}">
+									<tr data-indications=${JSON.stringify(rate.indication ?? [])} class="${trClass}" style=${shown[idx] ? "" : "display: none"}>
 										<td class="${cellClasses}">
 											<div class="ae-symptom-content">
 												<strong>${se.symptom}</strong>
 												${se.notes ? html`<br><span class="text-muted ae-notes">${renderMarkdown(se.notes)}</span>` : nothing}
 											</div>
 										</td>
-										<td>${rate.indication}</td>
+										<td>${rate.label ?? rate.indication?.join(", ") ?? "All"}</td>
 										<td>${rate.drug}</td>
-										<td>${rate.comparator || "-"}</td>
+										<td>${rate.comparator ? (mixedComparators ? `${rate.comparator} (${comparatorOf(se)})` : rate.comparator) : "-"}</td>
 									</tr>
 								`;
 							})}
@@ -630,9 +689,9 @@ function renderIndicationPills(
 		// Filter dose indication groups only.
 		// AE filtering is handled independently by the pills inside the AE accordion.
 		card.querySelectorAll(".med-indication-group").forEach((g) => {
-			const groupInd = g.getAttribute("data-indication");
-			(g as HTMLElement).style.display =
-				ind === "All" || groupInd === ind ? "" : "none";
+			(g as HTMLElement).style.display = showsForIndication(g, ind)
+				? ""
+				: "none";
 		});
 
 		if (onIndicationChange) onIndicationChange(ind);
@@ -669,28 +728,37 @@ function renderDoses(
 	med: Medication,
 	selectedIndication: string = "All",
 ): TemplateResult {
-	const indications = Array.from(new Set(med.doses.map((d) => d.indication)));
+	// Doses sharing the same indication list form one group; a group shows under each of its indications' pills
+	const groups = new Map<string, { indications: string[]; doses: Dose[] }>();
+	for (const dose of med.doses) {
+		const key = dose.indication.join(", ");
+		const group = groups.get(key) ?? {
+			indications: dose.indication,
+			doses: [],
+		};
+		group.doses.push(dose);
+		groups.set(key, group);
+	}
 
 	return html`
 		${
-			med.available_forms && med.available_forms.length > 0
+			med.available_forms.length > 0
 				? html`<div class="med-forms"><strong>Available Forms:</strong> ${med.available_forms.join(", ")}</div>`
 				: nothing
 		}
 
-		${indications.map((ind) => {
-			const dosesForInd = med.doses.filter((d) => d.indication === ind);
+		${Array.from(groups, ([label, group]) => {
 			const isHidden =
-				selectedIndication !== "All" && selectedIndication !== ind;
+				selectedIndication !== "All" &&
+				!group.indications.includes(selectedIndication);
 			return html`
 				<div
 					class="med-indication-group"
-					data-indication="${ind}"
-					id="dose-${ind.replace(/\s+/g, "-")}"
+					data-indications=${JSON.stringify(group.indications)}
 					style=${isHidden ? "display:none" : ""}
 				>
-					<h4>${ind}</h4>
-					${dosesForInd.length === 1 ? renderSingleDose(dosesForInd[0]) : renderDoseTable(dosesForInd)}
+					<h4>${label}</h4>
+					${group.doses.length === 1 ? renderSingleDose(group.doses[0]) : renderDoseTable(group.doses)}
 				</div>
 			`;
 		})}
@@ -862,7 +930,7 @@ export function mountMedIndex(db: MedicationDatabase, container: HTMLElement) {
 	let state = {
 		query: "",
 		category: "All",
-		province: localStorage.getItem("med-province") || "All",
+		province: getSavedProvince(),
 	};
 
 	const categories = new Set<string>();
@@ -877,7 +945,7 @@ export function mountMedIndex(db: MedicationDatabase, container: HTMLElement) {
 	const preparedSearchTargets = Object.entries(db).map(([id, med]) => {
 		const textToSearch = [
 			med.display_name,
-			...(med.brand_names || []),
+			...med.brand_names,
 			med.abbreviations || "",
 		].join(" ");
 
@@ -889,18 +957,15 @@ export function mountMedIndex(db: MedicationDatabase, container: HTMLElement) {
 	});
 
 	const update = () => {
-		import("lit-html").then(({ render }) => {
-			render(
-				medIndexTemplate(
-					db,
-					state,
-					allCategories,
-					preparedSearchTargets,
-					updateState,
-				),
-				container,
-			);
-		});
+		render(
+			medIndexTemplate(
+				state,
+				allCategories,
+				preparedSearchTargets,
+				updateState,
+			),
+			container,
+		);
 	};
 
 	const updateState = (newState: Partial<typeof state>) => {
@@ -908,12 +973,9 @@ export function mountMedIndex(db: MedicationDatabase, container: HTMLElement) {
 		update();
 	};
 
-	// Listen for province changes broadcast by standalone med-card islands (main.ts) or by individual med cards inside this index (medIndexTemplate callback below). The guard prevents a double re-render
-	document.addEventListener("med-province-changed", (e: Event) => {
-		const p = (e as CustomEvent).detail;
-		if (state.province !== p) {
-			updateState({ province: p });
-		}
+	// Single path for province changes, whether from the index bar or a standalone island (main.ts)
+	document.addEventListener(PROVINCE_EVENT, (e: Event) => {
+		updateState({ province: (e as CustomEvent<string>).detail });
 	});
 
 	update();
@@ -922,7 +984,6 @@ export function mountMedIndex(db: MedicationDatabase, container: HTMLElement) {
 /**
  * Render the full Medication Index App (Search, Categories, and Results)
  *
- * @param _db - The full MedicationDatabase object
  * @param state - The current state containing query and category
  * @param categories - Array of unique category names
  * @param preparedSearchTargets - Fuzzysort prepared targets for optimized searching
@@ -930,7 +991,6 @@ export function mountMedIndex(db: MedicationDatabase, container: HTMLElement) {
  * @returns {TemplateResult} The medication index template
  */
 export function medIndexTemplate(
-	_db: MedicationDatabase,
 	state: { query: string; category: string; province: string },
 	categories: string[],
 	preparedSearchTargets: {
@@ -953,7 +1013,7 @@ export function medIndexTemplate(
 	const filteredTargets = preparedSearchTargets.filter((target) => {
 		if (
 			state.category !== "All" &&
-			!target.med.categories.includes(state.category)
+			!target.med.categories.some((c) => c === state.category)
 		)
 			return false;
 		return true;
@@ -980,15 +1040,9 @@ export function medIndexTemplate(
 					@input=${handleInput}
 				/>
 				<select class="med-province-select" @change=${(e: Event) => {
-					const p = (e.target as HTMLSelectElement).value;
-					localStorage.setItem("med-province", p);
-					// Dispatch event for islands
-					document.dispatchEvent(
-						new CustomEvent("med-province-changed", { detail: p }),
-					);
-					updateState({ province: p });
+					setProvince((e.target as HTMLSelectElement).value);
 				}} .value=${state.province}>
-					${["All", ...ProvinceEnum.options].map((p) => html`<option value="${p}" ?selected=${p === state.province}>${p === "All" ? "All Provinces" : p}</option>`)}
+					${provinceOptions(state.province)}
 				</select>
 			</div>
 			<div class="med-categories">
@@ -1014,15 +1068,7 @@ export function medIndexTemplate(
 									html`<div class="med-card-wrapper">${medCardTemplate(
 										m.med,
 										state.province,
-										(p) => {
-											// Update index state directly (avoids a re-render via the event listener, which guards against state.province === p)
-											// Event is still dispatched to sync any standalone islands on the page
-											localStorage.setItem("med-province", p);
-											document.dispatchEvent(
-												new CustomEvent("med-province-changed", { detail: p }),
-											);
-											updateState({ province: p });
-										},
+										undefined, // index cards have no province select; the index bar owns it
 										"All",
 										undefined,
 										false,
@@ -1031,6 +1077,16 @@ export function medIndexTemplate(
 						: html`<div class="med-empty-state">No medications found matching your criteria.</div>`
 				}
 			</div>
+		</div>
+	`;
+}
+
+/** Shown in place of a card that hasn't been written yet, so the popup is never empty */
+export function placeholderCardTemplate(): TemplateResult {
+	return html`
+		<div class="med-card med-card-placeholder">
+			<strong>Medication card coming soon.</strong>
+			<a href="/contribute_guides/medication-contribution/">Help write one</a>
 		</div>
 	`;
 }

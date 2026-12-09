@@ -1,4 +1,9 @@
 import { z } from "zod";
+import { PROVINCES } from "./constants";
+
+const stringOrArray = z
+	.union([z.string(), z.array(z.string())])
+	.transform((val) => (Array.isArray(val) ? val : [val]));
 
 export const DoseAdjustmentSchema = z.object({
 	condition: z.string(),
@@ -7,7 +12,8 @@ export const DoseAdjustmentSchema = z.object({
 export type DoseAdjustment = z.infer<typeof DoseAdjustmentSchema>;
 
 export const DoseSchema = z.object({
-	indication: z.string(),
+	// Canonical indication label(s). A dose shared by several indications lists them all, e.g. ["CSU", "AR"]
+	indication: stringOrArray,
 	off_label: z.boolean().optional().default(false),
 	patient_age: z.string(),
 	patient_weight: z.string().optional(),
@@ -19,7 +25,10 @@ export const DoseSchema = z.object({
 export type Dose = z.infer<typeof DoseSchema>;
 
 const SideEffectRateSchema = z.object({
-	indication: z.string(),
+	// Omit when the rate applies to all indications. Must match dose indications exactly
+	indication: stringOrArray.optional(),
+	// Display text for the Indication column when it needs more detail than the canonical name, e.g. "Asthma (200mg q2w)"
+	label: z.string().optional(),
 	drug: z.string(),
 	comparator: z.string().optional(),
 });
@@ -38,26 +47,7 @@ export const CoverageStatusEnum = z.enum([
 	"Not Covered",
 ]);
 
-export const ProvinceEnum = z.enum([
-	"BC",
-	"AB",
-	"SK",
-	"MB",
-	"ON",
-	"QC",
-	"NB",
-	"NS",
-	"PE",
-	"NL",
-	"YT",
-	"NT",
-	"NU",
-	"NIHB",
-]);
-
-const stringOrArray = z
-	.union([z.string(), z.array(z.string())])
-	.transform((val) => (Array.isArray(val) ? val : [val]));
+export const ProvinceEnum = z.enum(PROVINCES);
 
 const provinceOrArray = z
 	.union([ProvinceEnum, z.array(ProvinceEnum)])
@@ -83,54 +73,80 @@ export const CoverageSchema = z.object({
 export type MedicationCoverage = z.infer<typeof CoverageSchema>;
 export type CoverageStatus = z.infer<typeof CoverageStatusEnum>;
 
-/**
- * Maps each canonical {@link CoverageStatus} value to its corresponding CSS * class name used on `.tag` elements
- */
-export const STATUS_CSS_MAP: Record<CoverageStatus, string> = {
-	Open: "open",
-	Restricted: "restricted",
-	"Age-Restricted": "age-restricted",
-	"Not Covered": "not-covered",
-};
+/** Index filter buttons. Add a value here to create a new category; a typo fails the build instead of creating a stray button */
+export const MedicationCategoryEnum = z.enum([
+	"antihistamine",
+	"biologic",
+	"inhaler",
+	"topical",
+]);
 
-export const MedicationSchema = z.object({
-	draft: z.boolean().default(false),
-	display_name: z.string(),
-	categories: z.array(z.string()).default([]),
-	otc: z.enum(["yes", "no", "both"]),
-	abbreviations: z.string().optional(),
-	authors: z
-		.object({
-			primary: z.string().optional(),
-			editors: z.string().optional(),
-			staff: z.string().optional(),
-		})
-		.optional(),
+export const MedicationSchema = z
+	.object({
+		draft: z.boolean().default(false),
+		display_name: z.string(),
+		categories: z.array(MedicationCategoryEnum).default([]),
+		// When the card content was last updated; shown in the card footer
+		updated: z
+			.string()
+			.regex(/^\d{4}-\d{2}(-\d{2})?$/, "Use YYYY-MM or YYYY-MM-DD")
+			.optional(),
+		otc: z.enum(["yes", "no", "both"]),
+		abbreviations: z.string().optional(),
+		authors: z
+			.object({
+				primary: z.string().optional(),
+				editors: z.string().optional(),
+				staff: z.string().optional(),
+			})
+			.optional(),
 
-	brand_names: z.array(z.string()).optional().default([]),
-	moa: z.string(),
-	ix_before: z.string().optional(),
-	ix_ongoing: z.string().optional(),
-	available_forms: z.array(z.string()).optional().default([]),
-	contraindications: z.string().optional(),
-	interactions_summary: z.string().optional(),
-	severe_interactions: z.string().optional(),
-	pearls: z.array(z.string()).optional().default([]),
+		brand_names: z.array(z.string()).optional().default([]),
+		moa: z.string(),
+		ix_before: z.string().optional(),
+		ix_ongoing: z.string().optional(),
+		available_forms: z.array(z.string()).optional().default([]),
+		contraindications: z.string().optional(),
+		interactions_summary: z.string().optional(),
+		severe_interactions: z.string().optional(),
+		pearls: z.array(z.string()).optional().default([]),
 
-	pregnancy: z.string(),
-	half_life: z.string().optional(),
-	monograph_links: z.array(z.string()).optional().default([]),
+		pregnancy: z.string(),
+		half_life: z.string().optional(),
+		monograph_links: z.array(z.string()).optional().default([]),
 
-	doses: z.array(DoseSchema).optional().default([]),
+		doses: z.array(DoseSchema).optional().default([]),
 
-	side_effects_summary: z.string(),
-	severe_side_effects: z.string().optional(),
-	side_effects_source: z.string().optional(),
-	side_effects: z.array(SideEffectSchema).optional().default([]),
+		side_effects_summary: z.string(),
+		severe_side_effects: z.string().optional(),
+		side_effects_source: z.string().optional(),
+		side_effects: z.array(SideEffectSchema).optional().default([]),
 
-	estimated_cost: z.string().optional(),
-	coverage: z.array(CoverageSchema).optional().default([]),
-});
+		estimated_cost: z.string().optional(),
+		coverage: z.array(CoverageSchema).optional().default([]),
+	})
+	.superRefine((med, ctx) => {
+		const known = new Set(med.doses.flatMap((d) => d.indication));
+		const check = (inds: string[] | undefined, path: (string | number)[]) => {
+			for (const ind of inds ?? []) {
+				if (!known.has(ind)) {
+					ctx.addIssue({
+						code: "custom",
+						path,
+						message: `Unknown indication "${ind}". Use one of the dose indications exactly: ${[...known].join(", ") || "(no doses)"}`,
+					});
+				}
+			}
+		};
+		med.coverage.forEach((c, i) => {
+			check(c.indication, ["coverage", i, "indication"]);
+		});
+		med.side_effects.forEach((se, i) => {
+			se.rates.forEach((r, j) => {
+				check(r.indication, ["side_effects", i, "rates", j, "indication"]);
+			});
+		});
+	});
 
 export type Medication = z.infer<typeof MedicationSchema>;
 export type MedicationDatabase = Record<string, Medication>;
