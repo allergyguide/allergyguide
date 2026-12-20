@@ -46,7 +46,7 @@
   border-inline-start: 6px solid;
   padding: 0.8rem;
   color: var(--text-color-high-contrast);
-  font-family: var(--sans-serif-font);
+  font-family: var(--ff, sans-serif);
 
   .qa-admonition-icon {
     display: flex;

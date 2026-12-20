@@ -98,7 +98,7 @@
   border-radius: 0.5rem;
   padding: 0.8rem 1rem;
   margin-block: 1rem;
-  font-family: var(--sans-serif-font);
+  font-family: var(--ff, sans-serif);
   border: 0; // Explicitly override any global resets that might apply borders
   box-shadow: none;
 

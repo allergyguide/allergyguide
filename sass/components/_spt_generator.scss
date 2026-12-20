@@ -141,7 +141,7 @@
     overflow-y: auto;
     white-space: pre-wrap;
     scrollbar-width: thin;
-    font-family: monospace;
+    font-family: var(--fm, monospace);
     font-size: 0.85rem;
     border: 1px solid var(--sptgen_border_color);
     border-radius: 4px;

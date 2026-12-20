@@ -29,7 +29,7 @@
 
   max-width: var(--ofc-max-width);
   margin: 0 auto;
-  font-family: var(--font, system-ui, -apple-system, sans-serif);
+  font-family: var(--ff, sans-serif);
   color: var(--ofc-text-primary);
   background: var(--ofc-bg-primary);
   border: 1px solid var(--ofc-border);

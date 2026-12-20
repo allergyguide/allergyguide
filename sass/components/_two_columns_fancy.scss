@@ -42,7 +42,7 @@
     ol,
     p {
       margin: 0 0 1rem 0;
-      font-family: "Roboto", sans-serif;
+      font-family: var(--ff, sans-serif);
       line-height: 1.6;
     }
 

@@ -76,7 +76,7 @@
     white-space: pre-wrap;
     margin: 0;
     padding: 12px;
-    font-family: monospace;
+    font-family: var(--fm, monospace);
     background-color: var(--tmtl_bg_color);
     border: 1px solid var(--tmtl_border_color);
     border-radius: 4px;

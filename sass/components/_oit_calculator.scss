@@ -216,9 +216,7 @@
   background-color: var(--oit-bg);
   color: var(--oit-text);
   border-radius: 8px;
-  font-family:
-    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu,
-    Cantarell, sans-serif;
+  font-family: var(--ff, sans-serif);
 
   * {
     box-sizing: border-box;
@@ -1958,7 +1956,7 @@
       margin-top: 0.25rem;
       border: 1px solid var(--oit-border);
       border-radius: 4px;
-      font-family: monospace;
+      font-family: var(--fm, monospace);
       font-size: 0.85rem;
     }
 
@@ -1985,13 +1983,13 @@
 .oit-login-content {
   max-width: 400px !important; // Override the 85% width from generic modal
   width: 90%;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important; // Reset font from Times (used in clickwrap)
+  font-family: var(--ff, sans-serif) !important; // Reset font from Times (used in clickwrap)
 }
 
 .oit-save-request-content {
   max-width: 500px !important;
   width: 90%;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+  font-family: var(--ff, sans-serif) !important;
 
   h3 {
     margin-top: 0;
@@ -2317,7 +2315,7 @@
 .oit-library-modal {
   max-width: 900px !important;
   width: 90vw;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+  font-family: var(--ff, sans-serif) !important;
 }
 
 .oit-library-search {

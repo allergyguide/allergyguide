@@ -7,6 +7,8 @@
 <html lang="{%- if lang != config.default_language %}{{ lang }}{% else %}{{ (config.extra.language_code if config.extra.language_code else lang) }}{% endif %}">
 <head>
   {%- include "partials/head.html" -%}
+  {#- Preload the body font (see sass/fonts/_IBMPlex.scss). Set here, not via config.extra.fonts, because the theme's preload omits crossorigin and the font would be fetched twice. -#}
+  <link rel="preload" as="font" type="font/woff2" href="{{ get_url(path='fonts/IBMPlexSans-Regular.woff2', trailing_slash=false) | safe }}" crossorigin>
   {#- SEO: title, description, etc -#}
   {%- block seo -%}
     {%- if config.extra.title_separator -%}
