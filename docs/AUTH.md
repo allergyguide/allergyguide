@@ -80,7 +80,7 @@ When building backends for new tools or migrating old ones:
 
 ## 4. User Management
 
-- **Invite-Only:** Admins invite users via the Supabase Admin API and provision a config.json file
+- **Invite-Only:** Admins invite users with `_internal-tools/users.ts`, which also provisions their config.json file. Schema, RLS and project setup are in `docs/SUPABASE.md`.
 - **Onboarding:** Users set their password at `/signup/`, which initializes their salts and encrypted DEK.
 - **Tab Sync:** The active DEK is stored in `sessionStorage` and synced across tabs using `BroadcastChannel`.
 - **Wiping:** `lockAndSignOut()` clears all local session data and terminates the Supabase session.

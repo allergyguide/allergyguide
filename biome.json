@@ -11,7 +11,8 @@
 			"!_legacy_js",
 			"!templates",
 			"!package_abridge.js",
-			"!_ts/**/tests/fixtures"
+			"!_ts/**/tests/fixtures",
+			"!supabase"
 		]
 	},
 	"formatter": {

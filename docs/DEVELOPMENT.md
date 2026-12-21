@@ -142,7 +142,7 @@ These must be set in Netlify (Site Settings > Environment Variables) and locally
 
 ### Generating secure content for tools
 
-- **Auth/Permissions:** Update `authorized_users` table in Supabase.
+- **Auth/Permissions:** Invite and manage users with `_internal-tools/users.ts` (see `docs/SUPABASE.md`).
 - **User Configs:** Ensure the private repository contains the matching `user_configs/{username}_config.json` files and the files you want the user to be able to access.
 - **Build Logic:** If adding a new tool that requires private assets, you must manually add a `syncSecureFolder` or `fetchSecureFile` call to `scripts/build-fetch-secure-assets.mts` to ensure the files are downloaded during build. See the end of that file.
 - **Structure:** secure assets are flattened into `secure_assets/` locally during build.
@@ -176,8 +176,8 @@ Private assets (PDFs, JSON data) are **not** served statically. They reside in t
 
 This application uses an invite-only onboarding process managed through Supabase Auth.
 
-1. **Administrator Invitation:** Admins invite users via the Supabase Admin API (`inviteUserByEmail`).
-2. **Configuration:** Admin creates `{user_uuid}_config.json` in the private repository for the user's provisioned assets.
+1. **Administrator Invitation:** Run `npx tsx _internal-tools/users.ts invite <email>`. It sends the invite and writes and commits `{user_uuid}_config.json` in the private repository. Push that repo and redeploy. `users.ts` also handles `list`, `reset` and `revoke`; see `docs/SUPABASE.md`.
+2. **Configuration:** Edit the user's `{user_uuid}_config.json` to provision their assets and tools.
 3. **User Onboarding:** User clicks the invite link, sets their password locally at `/signup/`, and the client handles deriving the Supabase auth credential and encryption metadata.
 
 ---

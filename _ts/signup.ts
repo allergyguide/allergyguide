@@ -1,9 +1,10 @@
 // _ts/signup.ts
 import { createClient, type Session } from "@supabase/supabase-js";
 import { html, nothing, render, type TemplateResult } from "lit-html";
-import { deriveAuthHash, deriveKEK } from "./core/crypto/derivation";
-import { bufferToHex } from "./core/crypto/encoding";
-import { generateDEK, wrapDEK } from "./core/crypto/encryption";
+import {
+	SETUP_ALREADY_COMPLETE_MESSAGE,
+	setupAccount,
+} from "./core/auth/setup-account";
 
 declare const __SUPABASE_URL__: string;
 declare const __SUPABASE_PUBLISHABLE_KEY__: string;
@@ -88,58 +89,35 @@ async function handleSetup(e: Event) {
 	await new Promise((resolve) => setTimeout(resolve, 50));
 
 	try {
-		// Generate real cryptographic salts (16 bytes = 32 hex characters)
-		const authSaltBytes = window.crypto.getRandomValues(new Uint8Array(16));
-		const kekSaltBytes = window.crypto.getRandomValues(new Uint8Array(16));
-		const authSaltHex = bufferToHex(authSaltBytes);
-		const kekSaltHex = bufferToHex(kekSaltBytes);
-
-		// Derive the Auth Hash and KEK
-		const [authHash, kek] = await Promise.all([
-			deriveAuthHash(password, authSaltHex),
-			deriveKEK(password, kekSaltHex),
-		]);
-
-		// Generate a brand new DEK and encrypt it with the KEK
-		const dek = await generateDEK();
-		const { encryptedDekBase64, ivBase64 } = await wrapDEK(dek, kek);
-
-		// Set Permanent Password
-		const { error: authError } = await supabase.auth.updateUser({
-			password: authHash,
-		});
-		if (authError) throw new Error(`Auth Error: ${authError.message}`);
-
-		// Insert Metadata
-		const { error: dbError } = await supabase.from("authorized_users").insert([
-			{
-				id: userId,
-				auth_salt: authSaltHex,
-				kek_salt: kekSaltHex,
-				encrypted_dek: encryptedDekBase64,
-				dek_iv: ivBase64,
-				setup_complete: true,
-			},
-		]);
-		if (dbError) throw new Error(`Database Error: ${dbError.message}`);
-
-		// Success!
+		// Resumes a partial setup with the same password, never replaces a vault holding saved data, and is safe to retry
+		await setupAccount(supabase, userId, password);
 		currentState = "SUCCESS";
 	} catch (err: unknown) {
 		console.error(err);
-		errorMessage =
-			err instanceof Error ? err.message : "An unexpected error occurred.";
+		if (
+			err instanceof Error &&
+			err.message === SETUP_ALREADY_COMPLETE_MESSAGE
+		) {
+			// e.g. finished in another tab
+			currentState = "ALREADY_SETUP";
+		} else {
+			errorMessage =
+				err instanceof Error ? err.message : "An unexpected error occurred.";
+		}
 	} finally {
 		isProcessing = false;
 		updateUI();
 	}
 }
 
+const checkIcon = html`<svg class="status-icon success-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" /><path d="M7.5 12.5l3 3 6-6.5" /></svg>`;
+const errorIcon = html`<svg class="status-icon error-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" /><path d="M8.5 8.5l7 7M15.5 8.5l-7 7" /></svg>`;
+
 const loadingTemplate = () => html`
   <div class="signup-container">
-    <div class="signup-card loading-state">
-      <div class="spinner"></div>
-      <p>Verifying secure link...</p>
+    <div class="signup-card loading-state" role="status">
+      <div class="spinner" aria-hidden="true"></div>
+      <p>Verifying your invite link…</p>
     </div>
   </div>
 `;
@@ -147,8 +125,8 @@ const loadingTemplate = () => html`
 const errorTemplate = () => html`
   <div class="signup-container">
     <div class="signup-card center-text">
-      <div class="status-icon error-icon">✕</div>
-      <h3>Invalid Link</h3>
+      ${errorIcon}
+      <h3>Invalid link</h3>
       <p>${errorMessage || "This invite link is invalid or has expired."}</p>
       <div class="signup-actions">
         <a href="/" class="core-btn core-btn-secondary">Go to homepage</a>
@@ -160,11 +138,11 @@ const errorTemplate = () => html`
 const alreadySetupTemplate = () => html`
   <div class="signup-container">
     <div class="signup-card center-text">
-      <div class="status-icon success-icon">✓</div>
-      <h3>Setup Complete</h3>
+      ${checkIcon}
+      <h3>Setup complete</h3>
       <p>You have already set up your password and secured your account.</p>
       <div class="signup-actions">
-        <a href="/" class="core-btn core-btn-primary">Homepage</a>
+        <a href="/" class="core-btn core-btn-primary">Go to homepage</a>
       </div>
     </div>
   </div>
@@ -174,15 +152,12 @@ const setupTemplate = () => html`
   <div class="signup-container">
     <div class="signup-card">
       <div class="signup-header">
-        <h3>Secure Your Account</h3>
+        <h3>Set your password</h3>
         <p class="user-identity">Email: <strong>${userEmail}</strong></p>
       </div>
 
-      <div class="warning-box">
-        <div class="warning-title">
-          <span class="warning-icon">!</span>
-          Critical Privacy Warning
-        </div>
+      <div class="warning-box" role="note" aria-labelledby="signup-warning-title">
+        <p class="warning-title" id="signup-warning-title">Your password can't be reset</p>
         <p>Your password encrypts your custom data (i.e. foods and protocols you've created), and we store no copies of your password.</p>
         <p><strong>If you lose this password, your data is gone forever: we have no way to recover it.</strong></p>
       </div>
@@ -211,15 +186,17 @@ const setupTemplate = () => html`
             ?disabled=${isProcessing} 
             required
             autocomplete="new-password"
+            aria-invalid=${complexityError ? "true" : "false"}
+            aria-describedby="password-error"
           >
           ${
 						complexityError
-							? html`<div class="inline-error">${complexityError}</div>`
+							? html`<div class="inline-error" id="password-error">${complexityError}</div>`
 							: nothing
 					}
         </div>
         <div class="form-group">
-          <label for="input-confirm">Confirm Password</label>
+          <label for="input-confirm">Confirm password</label>
           <input 
             type="password" 
             id="input-confirm" 
@@ -235,16 +212,18 @@ const setupTemplate = () => html`
             ?disabled=${isProcessing} 
             required
             autocomplete="new-password"
+            aria-invalid=${matchError ? "true" : "false"}
+            aria-describedby="confirm-error"
           >
           ${
 						matchError && confirmValue.length > 0
-							? html`<div class="inline-error">Passwords do not match.</div>`
+							? html`<div class="inline-error" id="confirm-error">Passwords do not match.</div>`
 							: nothing
 					}
         </div>
 
         <div class="checkbox-group">
-          <label class="checkbox-container">
+          <label class="checkbox-row">
             <input 
               type="checkbox" 
               id="check-understand" 
@@ -255,10 +234,9 @@ const setupTemplate = () => html`
 								updateUI();
 							}}
             >
-            <span class="checkmark"></span>
-            I understand that my data cannot be recovered if I lose this password.
+            <span>I understand that my data cannot be recovered if I lose this password.</span>
           </label>
-          <label class="checkbox-container" style="margin-top: 1rem;">
+          <label class="checkbox-row">
             <input 
               type="checkbox" 
               id="check-terms" 
@@ -269,14 +247,13 @@ const setupTemplate = () => html`
 								updateUI();
 							}}
             >
-            <span class="checkmark"></span>
-            I acknowledge the Medical Disclaimer and agree to the <a href="/termsofuse" target="_blank" rel="noopener noreferrer">Terms of Use</a>.
+            <span>I acknowledge the Medical Disclaimer and agree to the <a href="/termsofuse" target="_blank" rel="noopener noreferrer">Terms of Use</a>.</span>
           </label>
         </div>
 
         ${
 					errorMessage
-						? html`<div class="error-message">${errorMessage}</div>`
+						? html`<div class="error-message" role="alert">${errorMessage}</div>`
 						: nothing
 				}
 
@@ -287,7 +264,7 @@ const setupTemplate = () => html`
             class="core-btn core-btn-primary full-width"
             ?disabled=${isProcessing || !isUnderstood || !isTermsAccepted || Boolean(complexityError) || matchError || !passwordValue}
           >
-            ${isProcessing ? "Securing Account..." : "Set Password & Secure Account"}
+            ${isProcessing ? "Securing account…" : "Set password and secure account"}
           </button>
         </div>
       </form>
@@ -298,8 +275,8 @@ const setupTemplate = () => html`
 const successTemplate = () => html`
   <div class="signup-container">
     <div class="signup-card center-text">
-      <div class="status-icon success-icon pulse">✓</div>
-      <h3>Account created!</h3>
+      ${checkIcon}
+      <h3>Account created</h3>
       <p>Your password has been set.</p>
       <div class="signup-actions">
         <a href="/" class="core-btn core-btn-primary">Go to homepage</a>

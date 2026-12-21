@@ -93,14 +93,14 @@ The allergyguide team
 		const results = await Promise.allSettled([
 			// Send to Admin
 			resend.emails.send({
-				from: "AllergyGuide Support <noreply@allergyguide.ca>",
+				from: "allergyguide Support <noreply@allergyguide.ca>",
 				to: "allergyguideca@gmail.com",
 				subject: `[SUPPORT] ${subject} - ${userEmail}`,
 				text: adminEmailContent,
 			}),
 			// Send to User (Confirmation)
 			resend.emails.send({
-				from: "AllergyGuide Support <noreply@allergyguide.ca>",
+				from: "allergyguide Support <noreply@allergyguide.ca>",
 				to: userEmail,
 				subject: `Message Received: ${subject}`,
 				text: userEmailContent,

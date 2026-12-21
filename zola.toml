@@ -6,8 +6,8 @@ base_url = "/"
 # Also set index format = "elasticlunr_javascript", and in [extra] uglyurls = true, integrity = false
 # If you use the npm/node script then all you have to do is set offline = true, and everything else is automatic.
 
-title = "Allergyguide"
-description = "Allergyguide.ca, a resident focused guide to clinical allergy and immunology." # for SEO aim for 140-180 Characters
+title = "allergyguide"
+description = "allergyguide.ca, a resident focused guide to clinical allergy and immunology." # for SEO aim for 140-180 Characters
 
 default_language = "en"
 compile_sass = true
