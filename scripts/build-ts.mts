@@ -1,6 +1,32 @@
 import { existsSync, writeFileSync } from "node:fs";
 import * as esbuild from "esbuild";
 
+const OUT_DIR = "static/js/";
+
+/**
+ * Lists the chunks an entry loads up front (static imports, followed transitively), so templates can
+ * `<link rel="modulepreload">` them instead of discovering them only after the entry is parsed.
+ * Dynamic imports (e.g. PDF libraries) are skipped: they load on demand.
+ * @param metafile - esbuild metafile from the build
+ * @param outPath - The entry's output path as esbuild names it, e.g. `static/js/tool.1.0.0-abc.js`
+ * @returns Paths relative to `static/js/`, e.g. `chunks/chunk-ABC.js`
+ */
+export function staticChunks(
+	metafile: esbuild.Metafile,
+	outPath: string,
+): string[] {
+	const seen = new Set<string>();
+	const visit = (path: string) => {
+		for (const imp of metafile.outputs[path]?.imports ?? []) {
+			if (imp.kind !== "import-statement" || seen.has(imp.path)) continue;
+			seen.add(imp.path);
+			visit(imp.path);
+		}
+	};
+	visit(outPath);
+	return [...seen].map((path) => path.slice(OUT_DIR.length));
+}
+
 /**
  * Configuration structure for tool versions.
  * @example { "oit_calculator": "0.12.0" }
@@ -15,6 +41,7 @@ interface ToolVersioning {
  * 2. Injects build-time constants (Version, Commit Hash)
  * 3. Hashes filenames for cache-busting (e.g., `tool.v1-abc1234.js`)
  * 4. Generates a mapping file (`tools_versioning.json`) for Zola templates to resolve the hashed filenames
+ *    and the chunks each entry imports up front (for `modulepreload`)
  * @param toolVersioning - Object mapping tool names to their semantic versions
  * @param commit_hash - Current git commit hash
  */
@@ -35,7 +62,10 @@ export async function buildTS(
 	};
 
 	// Helper to track output filenames for Zola
-	const zolaData = {};
+	const zolaData: Record<
+		string,
+		{ version: string; file: string; hash: string; chunks?: string[] }
+	> = {};
 
 	Object.keys(toolVersioning).forEach((toolName) => {
 		const version = toolVersioning[toolName];
@@ -74,10 +104,11 @@ export async function buildTS(
 	// Run
 	try {
 		console.log(`Building TS with commit hash: ${commit_hash}`);
-		await esbuild.build({
+		const result = await esbuild.build({
 			entryPoints: entryPoints,
 			bundle: true,
-			outdir: "static/js/",
+			metafile: true,
+			outdir: OUT_DIR,
 			format: "esm",
 			splitting: true,
 			target: "es2022",
@@ -87,6 +118,10 @@ export async function buildTS(
 			define: define,
 			logLevel: "info",
 		});
+
+		for (const info of Object.values(zolaData)) {
+			info.chunks = staticChunks(result.metafile, OUT_DIR + info.file);
+		}
 
 		console.log("Tool versions built:", JSON.stringify(toolVersioning));
 		// write data for Zola to pick up with internal component
