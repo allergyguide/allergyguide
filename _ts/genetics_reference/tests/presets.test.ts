@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { createMatcher } from "../match";
 import presetsJson from "../presets.json";
-import { PresetsSchema, SnapshotSchema } from "../schema";
+import { PresetSchema, PresetsSchema, SnapshotSchema } from "../schema";
 
 const snapshot = SnapshotSchema.parse(
 	JSON.parse(
@@ -39,5 +39,44 @@ describe("presets.json", () => {
 			return [];
 		});
 		expect(problems).toEqual([]);
+	});
+});
+
+describe("PresetSchema", () => {
+	const preset = (
+		genes: string[] | undefined,
+		...lists: (string[] | undefined)[]
+	) =>
+		PresetSchema.safeParse({
+			id: "x",
+			name: "X",
+			genes,
+			sources: lists.map((l) => ({ citation: "Paper", genes: l })),
+		});
+
+	it("combines the sources' genes, each once", () => {
+		expect(
+			preset(undefined, ["ADA", "BTK"], ["BTK", "CYBB"]).data?.genes,
+		).toEqual(["ADA", "BTK", "CYBB"]);
+	});
+
+	it("accepts a merged list not yet separated by source", () => {
+		expect(preset(["ADA"], undefined, undefined).data?.genes).toEqual(["ADA"]);
+	});
+
+	it.each([
+		["genes on both the preset and a source", preset(["ADA"], ["ADA"])],
+		[
+			"a source without genes beside one with",
+			preset(undefined, ["ADA"], undefined),
+		],
+		["no genes anywhere", preset(undefined, undefined)],
+		["a gene repeated within a source", preset(undefined, ["ADA", "ada"])],
+		[
+			"a gene spelled differently by two sources",
+			preset(undefined, ["ADA"], ["ada"]),
+		],
+	])("rejects %s", (_, result) => {
+		expect(result.success).toBe(false);
 	});
 });

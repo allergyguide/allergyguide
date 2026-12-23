@@ -363,6 +363,15 @@
     color: v.$core-color-ink-muted;
   }
 
+  // Which preset sources list the gene
+  .gr-refs {
+    margin-left: v.$core-space-3xs;
+    font-family: t.$core-font-sans;
+    font-size: t.$core-font-size-xs;
+    font-weight: 400;
+    color: v.$core-color-ink-muted;
+  }
+
   .gr-footnote-ref {
     margin-left: v.$core-space-3xs;
   }

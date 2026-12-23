@@ -83,28 +83,49 @@ export const SnapshotSchema = z.object({
 });
 export type Snapshot = z.infer<typeof SnapshotSchema>;
 
-/** A citation for a preset list. */
+const noRepeats = (genes: string[]) =>
+	new Set(genes.map((g) => g.toUpperCase())).size === genes.length;
+
+const PresetGenesSchema = z
+	.array(GeneSymbolSchema)
+	.min(1)
+	.refine(noRepeats, "duplicate gene in list");
+
+/** A citation for a preset list, with the genes that source lists. */
 export const PresetSourceSchema = z.object({
 	citation: z.string().min(1),
 	url: z.url().optional(),
+	/** Missing only while the preset's merged list has not been separated by source. */
+	genes: PresetGenesSchema.optional(),
 });
+export type PresetSource = z.infer<typeof PresetSourceSchema>;
 
 /**
  * A gene list from published references, loaded into the gene box with one click.
  * Genes are current HGNC symbols; `tests/presets.test.ts` checks them against the snapshot.
+ * Once parsed, `genes` is always the full list: the union of the sources' genes, or the merged list as written.
  */
 export const PresetSchema = z
 	.object({
 		id: z.string().regex(/^[a-z0-9-]+$/),
 		name: z.string().min(1),
-		genes: z.array(GeneSymbolSchema).min(1),
+		/** Merged list, only for a preset whose genes are not yet separated by source. */
+		genes: PresetGenesSchema.optional(),
 		/** Genes the references list that no panel in the tool covers (e.g. F12 for HAE). The test allows these, and only these, to be unmatched. */
 		notOnAnyPanel: z.array(GeneSymbolSchema).optional(),
 		sources: z.array(PresetSourceSchema).min(1),
 	})
 	.refine(
-		(p) => new Set(p.genes.map((g) => g.toUpperCase())).size === p.genes.length,
-		"duplicate gene in preset",
+		(p) => p.sources.every((s) => (s.genes === undefined) === !!p.genes),
+		"list genes under every source, or once on the preset, not both",
+	)
+	.transform((p) => ({
+		...p,
+		genes: p.genes ?? [...new Set(p.sources.flatMap((s) => s.genes ?? []))],
+	}))
+	.refine(
+		(p) => noRepeats(p.genes),
+		"sources spell the same gene with different case",
 	)
 	.refine(
 		(p) => (p.notOnAnyPanel ?? []).every((g) => p.genes.includes(g)),

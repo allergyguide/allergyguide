@@ -213,6 +213,73 @@ describe("genetics reference page", () => {
 		expect(sources?.querySelectorAll("li").length).toBe(1);
 	});
 
+	it("numbers each gene by the preset sources that list it", async () => {
+		vi.doMock("../presets.json", () => ({
+			default: [
+				{
+					id: "merged",
+					name: "Merged",
+					genes: ["ADA"],
+					sources: [{ citation: "Paper Z" }],
+				},
+				{
+					id: "split",
+					name: "Split",
+					sources: [
+						{ citation: "Paper A", genes: ["BTK", "NOTAGENE"] },
+						{ citation: "Paper B", genes: ["BTK", "CYBB"] },
+					],
+				},
+			],
+		}));
+		try {
+			const el = await mount(
+				`?panels=${PID}&genes=BTK,NOTAGENE,CYBB,ADA,MRE11`,
+			);
+			const refs = [...el.querySelectorAll(".gr-matrix tbody th")].map(
+				(th) => th.querySelector(".gr-refs [aria-hidden]")?.textContent,
+			);
+			// ADA is in the merged preset only, MRE11 in none
+			expect(refs).toEqual(["[1,2]", "[1]", "[2]", undefined, undefined]);
+			expect(el.querySelector(".gr-refs")?.getAttribute("title")).toBe(
+				"[1] Paper A\n[2] Paper B",
+			);
+			const sources = [...el.querySelectorAll(".gr-preset-sources li")].map(
+				(li) => li.textContent?.replace(/\s+/g, " ").trim(),
+			);
+			expect(sources).toEqual([
+				"Merged: Paper Z Genes not yet separated by source.",
+				"Split: [1] Paper A · 2 genes [2] Paper B · 2 genes",
+			]);
+		} finally {
+			vi.doUnmock("../presets.json");
+		}
+	});
+
+	it("shows no source numbers when only one source has a gene list", async () => {
+		vi.doMock("../presets.json", () => ({
+			default: [
+				{
+					id: "single",
+					name: "Single",
+					sources: [{ citation: "Paper A", genes: ["BTK", "NOTAGENE"] }],
+				},
+			],
+		}));
+		try {
+			const el = await mount(`?panels=${PID}&genes=BTK,NOTAGENE`);
+			expect(el.querySelector(".gr-refs")).toBeNull();
+			expect(
+				el
+					.querySelector(".gr-preset-sources li")
+					?.textContent?.replace(/\s+/g, " ")
+					.trim(),
+			).toBe("Single: Paper A · 2 genes");
+		} finally {
+			vi.doUnmock("../presets.json");
+		}
+	});
+
 	it("groups panel checkboxes by vendor", async () => {
 		const el = await mount("");
 		const legends = [...el.querySelectorAll("fieldset.gr-vendor > legend")];

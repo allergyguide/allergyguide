@@ -178,6 +178,17 @@ export function togglePreset<P extends { genes: string[] }>(
 		.join(", ");
 }
 
+/** Reference numbers (1-based positions in `sources`) of the sources that list a gene. */
+export function sourceNumbers(
+	symbol: string,
+	sources: { genes?: string[] }[],
+): number[] {
+	const key = symbol.toUpperCase();
+	return sources.flatMap((s, i) =>
+		s.genes?.some((g) => g.toUpperCase() === key) ? [i + 1] : [],
+	);
+}
+
 /** Replaces one name in a pasted list, e.g. when the user picks a candidate for an ambiguous name. */
 export function replaceToken(text: string, from: string, to: string): string {
 	return parseGeneList(text)

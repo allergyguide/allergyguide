@@ -23,6 +23,7 @@ authors = ["Joshua Yu"]
 
 | What you may see                   | What it means                                                                                                       |
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `BTK [1,2]`                        | Which preset sources list the gene, when more than one is loaded. See "Sources for loaded presets".                 |
 | `MRE11A → MRE11`                   | A former symbol was matched to the current one.                                                                     |
 | ⚠ Also an alias of `WWTR1`         | `TAZ` is `TAFAZZIN`'s former official symbol, but is also an informal name for `WWTR1`. Check you meant `TAFAZZIN`. |
 | ⚠ Also a former symbol of `TCF7L1` | `TCF3` is a current symbol, but `TCF7L1` used to be called `TCF3`. Check which gene you meant.                      |

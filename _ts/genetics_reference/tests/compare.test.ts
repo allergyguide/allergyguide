@@ -7,6 +7,7 @@ import {
 	panelSlug,
 	parseGeneList,
 	replaceToken,
+	sourceNumbers,
 	togglePreset,
 } from "../compare";
 import { createMatcher } from "../match";
@@ -119,6 +120,15 @@ describe("togglePreset", () => {
 	it("removes a shared gene once no loaded preset needs it", () => {
 		// PAD is not loaded (DOCK8 missing), so WAS goes with VEO-IBD
 		expect(togglePreset("IL10, XIAP, WAS", ibd, presets)).toBe("");
+	});
+});
+
+describe("sourceNumbers", () => {
+	it("gives the number of every source listing the gene, ignoring case", () => {
+		const sources = [{ genes: ["ADA", "BTK"] }, { genes: ["BTK", "CYBB"] }];
+		expect(sourceNumbers("btk", sources)).toEqual([1, 2]);
+		expect(sourceNumbers("CYBB", sources)).toEqual([2]);
+		expect(sourceNumbers("MRE11", sources)).toEqual([]);
 	});
 });
 

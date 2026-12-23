@@ -131,6 +131,24 @@ The union of the selected panels' genes, sorted by symbol, with filter chips: `A
 
 Available under the gene box, from `presets.json`. Each button adds its genes to the box; a preset counts as loaded while all its genes are in the box, so it survives editing and share links. Clicking a loaded preset removes its genes, except those another loaded preset still needs. Presets include citations of sources.
 
+Genes are listed under the source that lists them, so a gene in two papers appears under both. The preset's full list is the union, worked out when the file is parsed:
+
+```json
+{
+  "id": "veo-ibd",
+  "name": "VEO-IBD",
+  "notOnAnyPanel": ["IKBKG"],
+  "sources": [
+    { "citation": "First paper", "url": "https://…", "genes": ["ADA", "IKBKG"] },
+    { "citation": "Second paper", "url": "https://…", "genes": ["ADA", "BTK"] }
+  ]
+}
+```
+
+A preset whose genes are not yet separated by source has one `genes` list on the preset and none on its sources. Mixing the two forms fails validation.
+
+While a preset is loaded, each gene row shows the sources that list it (`ADA [1,2]`), numbered across the loaded presets in file order and explained under "Sources for loaded presets". With only one such source loaded there is nothing to tell apart, so no numbers are shown. Presets not yet separated get no numbers either, and say so there. Adding genes to a preset means older share links no longer count it as loaded, so they show no numbers until its button is clicked.
+
 ### Missing or invalid snapshot
 
 The page fetches `/tool_assets/genetics_reference/genetic_panels.json` and parses it with `SnapshotSchema.safeParse`. If it is missing or fails, the page shows an error and no table.

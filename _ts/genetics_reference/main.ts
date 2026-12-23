@@ -10,6 +10,7 @@ import {
 	parseGeneList,
 	type Row,
 	replaceToken,
+	sourceNumbers,
 	togglePreset,
 } from "./compare";
 import { createMatcher, type SymbolMatch } from "./match";
@@ -18,6 +19,7 @@ import {
 	type Gene,
 	type PanelSnapshot,
 	type Preset,
+	type PresetSource,
 	PresetsSchema,
 	type Snapshot,
 	SnapshotSchema,
@@ -37,6 +39,18 @@ const PRESETS: Preset[] = (() => {
 	console.error("Invalid presets.json", parsed.error);
 	return [];
 })();
+
+const loadedPresets = (genesText: string) =>
+	PRESETS.filter((p) => isPresetLoaded(genesText, p));
+
+/**
+ * Sources of the loaded presets that have their own gene list. Position + 1 is the reference number shown to users.
+ * Empty for a lone source: the same [1] on every gene tells nothing apart.
+ */
+const numberedSources = (loaded: Preset[]) => {
+	const sources = loaded.flatMap((p) => p.sources).filter((s) => s.genes);
+	return sources.length > 1 ? sources : [];
+};
 
 interface State {
 	selected: PanelSnapshot[];
@@ -178,14 +192,28 @@ function footnotes(panels: PanelSnapshot[]): TemplateResult | typeof nothing {
 		: nothing;
 }
 
+/** "[1,2]" after a gene. In brackets, so it can't be read as a panel footnote number. */
+function sourceRefs(symbol: string, sources: PresetSource[]) {
+	const nums = sourceNumbers(symbol, sources);
+	if (!nums.length) return nothing;
+	return html`<sup
+		class="gr-refs"
+		title=${nums.map((n) => `[${n}] ${sources[n - 1].citation}`).join("\n")}
+		><span aria-hidden="true">[${nums.join(",")}]</span>${srOnly(
+			` (${nums.length === 1 ? "source" : "sources"} ${nums.join(", ")})`,
+		)}</sup
+	>`;
+}
+
 const geneRow = (
 	row: Row,
 	inlineNotes: boolean,
 	label: unknown = row.symbol,
 	clashes: TemplateResult[] = [],
+	refs: TemplateResult | typeof nothing = nothing,
 ) =>
 	html`<tr>
-		<th scope="row" class=${clashes.length ? "gr-has-clash" : ""}><span class="gr-symbol">${label}</span>${clashes}</th>
+		<th scope="row" class=${clashes.length ? "gr-has-clash" : ""}><span class="gr-symbol">${label}</span>${refs}${clashes}</th>
 		${
 			row.cells.length
 				? row.cells.map((g) => cell(g, inlineNotes))
@@ -196,13 +224,14 @@ const geneRow = (
 function listRows(
 	entries: ListEntry[],
 	cols: number,
+	sources: PresetSource[],
 	onPick: (from: string, to: string) => void,
 ): TemplateResult[] {
 	const span = Math.max(cols, 1);
 	return entries.map((e) => {
 		if (e.kind === "unmatched") {
 			return html`<tr class="gr-unknown">
-				<th scope="row">${e.input}</th>
+				<th scope="row">${e.input}${sourceRefs(e.input, sources)}</th>
 				<td colspan=${span}>
 					Not on any panel in this tool.
 					<a
@@ -250,6 +279,7 @@ function listRows(
 					>
 				</div>`,
 			),
+			sourceRefs(e.row.symbol, sources),
 		);
 	});
 }
@@ -304,8 +334,8 @@ function picker(
 }
 
 function presetPicker(state: State, update: (next: Partial<State>) => void) {
-	const isLoaded = (p: Preset) => isPresetLoaded(state.genesText, p);
-	const loaded = PRESETS.filter(isLoaded);
+	const loaded = loadedPresets(state.genesText);
+	const numbered = numberedSources(loaded);
 	const toggle = (p: Preset) =>
 		update({ genesText: togglePreset(state.genesText, p, PRESETS) });
 	return html`<div class="gr-presets">
@@ -314,7 +344,7 @@ function presetPicker(state: State, update: (next: Partial<State>) => void) {
 				(p) => html`<button
 					type="button"
 					class="gr-chip"
-					aria-pressed=${isLoaded(p) ? "true" : "false"}
+					aria-pressed=${loaded.includes(p) ? "true" : "false"}
 					@click=${() => toggle(p)}
 				>
 					${p.name} <span class="gr-chip-count">${p.genes.length}</span>
@@ -333,17 +363,24 @@ function presetPicker(state: State, update: (next: Partial<State>) => void) {
 							(p) => html`<li>
 								<strong>${p.name}:</strong>
 								${p.sources.map(
-									(src, i) =>
-										html`${i ? "; " : ""}${
-											src.url
-												? html`<a href=${src.url} target="_blank" rel="noopener noreferrer"
+									(src) =>
+										html`<div>
+											${numbered.includes(src) ? `[${numbered.indexOf(src) + 1}] ` : nothing}${
+												src.url
+													? html`<a href=${src.url} target="_blank" rel="noopener noreferrer"
 													>${src.citation}<span aria-hidden="true"> ↗</span>${srOnly(
 														" (opens in a new tab)",
 													)}</a
 												>`
-												: src.citation
-										}`,
+													: src.citation
+											}${src.genes ? ` · ${src.genes.length} genes` : nothing}
+										</div>`,
 								)}
+								${
+									p.sources.some((s) => s.genes)
+										? nothing
+										: html`<div>Genes not yet separated by source.</div>`
+								}
 							</li>`,
 						)}
 						</ul>
@@ -461,7 +498,12 @@ function app(
 			panels,
 			"Your genes on the selected panels",
 			header(panels, { entries, copied: state.copied, onCopy }),
-			listRows(entries, panels.length, onPick),
+			listRows(
+				entries,
+				panels.length,
+				numberedSources(loadedPresets(state.genesText)),
+				onPick,
+			),
 		);
 	} else if (panels.length) {
 		results = browse(panels, state, update);
