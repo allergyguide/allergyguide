@@ -8,10 +8,11 @@ const guardCode = `
 self.addEventListener('fetch', (event) => {
   if (
     event.request.url.includes('/.netlify/') || 
+    event.request.url.includes('/members/') || 
     event.request.url.includes('supabase.co') || 
     event.request.method !== 'GET'
   ) {
-    // Stop the SW from touching Supabase/Netlify/POST requests
+    // Stop the SW from touching Supabase/Netlify/POST requests, or caching gated pages
     event.stopImmediatePropagation();
     // Return immediately to force the browser to handle it natively
     return;

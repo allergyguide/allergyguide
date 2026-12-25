@@ -44,6 +44,11 @@ Zola generates the static HTML/CSS from markdown content and templates.
 **Command:** `node build-patch-sw.js`
 The Abridge theme generates a Service Worker (`sw.min.js`) that caches aggressively. This script injects a guard clause to ensure **Netlify Function calls** and **POST requests** bypass the cache, which is critical for Netlify Functions to work.
 
+### Stage 4: Members pages
+
+**Command:** `npm run build:members` (must run last)
+Builds the permission-gated pages in their own Zola run, so nothing about them reaches the public site. See [Gated pages](#gated-pages-members).
+
 ### Theme Management (Abridge Divergence)
 
 The project uses a modified build process for the Abridge theme to allow for custom scripts and dependencies.
@@ -58,17 +63,17 @@ The project uses a modified build process for the Abridge theme to allow for cus
 
 These must be set in Netlify (Site Settings > Environment Variables) and locally in a `.env` file for the build to succeed.
 
-| Variable              | Purpose                                                                |
-| :-------------------- | :--------------------------------------------------------------------- |
-| `PRIVATE_TOKEN`       | GitHub Personal Access Token to fetch private assets/tools.            |
-| `GITHUB_OWNER`        | Owner of the repo (e.g., `john-doe`).                                  |
-| `GITHUB_REPO`         | Repository name (e.g. `repo-name`).                                    |
-| `SUPABASE_URL`        | URL of the Supabase project.                                           |
-| `SUPABASE_SECRET_KEY` | for backend access ONLY.                                               |
-| `SUPABASE_PUBLISHABLE_KEY` | Public Supabase key, injected into client bundles.                |
-| `RESEND_API_KEY`      | Resend API key for `submit-email`.                                     |
-| `NETLIFY_SITE_ID`     | Site ID for Netlify Blobs access during the build.                     |
-| `NETLIFY_AUTH_TOKEN`  | Netlify token for Netlify Blobs access during the build.               |
+| Variable                   | Purpose                                                     |
+| :------------------------- | :---------------------------------------------------------- |
+| `PRIVATE_TOKEN`            | GitHub Personal Access Token to fetch private assets/tools. |
+| `GITHUB_OWNER`             | Owner of the repo (e.g., `john-doe`).                       |
+| `GITHUB_REPO`              | Repository name (e.g. `repo-name`).                         |
+| `SUPABASE_URL`             | URL of the Supabase project.                                |
+| `SUPABASE_SECRET_KEY`      | for backend access ONLY.                                    |
+| `SUPABASE_PUBLISHABLE_KEY` | Public Supabase key, injected into client bundles.          |
+| `RESEND_API_KEY`           | Resend API key for `submit-email`.                          |
+| `NETLIFY_SITE_ID`          | Site ID for Netlify Blobs access during the build.          |
+| `NETLIFY_AUTH_TOKEN`       | Netlify token for Netlify Blobs access during the build.    |
 
 ## Project structure
 
@@ -146,6 +151,17 @@ These must be set in Netlify (Site Settings > Environment Variables) and locally
 - **User Configs:** Ensure the private repository contains the matching `user_configs/{username}_config.json` files and the files you want the user to be able to access.
 - **Build Logic:** If adding a new tool that requires private assets, you must manually add a `syncSecureFolder` or `fetchSecureFile` call to `scripts/build-fetch-secure-assets.mts` to ensure the files are downloaded during build. See the end of that file.
 - **Structure:** secure assets are flattened into `secure_assets/` locally during build.
+
+### Gated pages (`/members/`)
+
+Markdown pages that only certain users can read. They use the same components as public pages.
+
+- **Source:** `private-tools/pages/<page>/index.md`, with images beside it. The folder name is both the URL (`/members/<page>/`) and the permission name. `date` is required; `path` and `slug` aren't allowed.
+- **Permission:** list the page in the user's config, next to `tools`: `"pages": ["<page>"]`.
+- **Preview:** `npm run members:dev` runs `zola serve` with live reload, drafts and no login. It needs the private repo at `../allergyguide-private` and an earlier `build:core` (for `static/js`).
+- **Publish:** push the private repo, which rebuilds the site. `draft = true` keeps a page out. Permission changes, including removals, also take effect after the rebuild.
+- `scripts/build-members.mts` puts the built pages in Netlify's deploy-specific blob store, never in `public/`. `netlify/edge-functions/members.ts` checks the login and the config, then serves them. Logged-out visitors log in at `/account/`, which also lists each user's own pages (from their config, via `get-secure-asset?file=me.json`); anyone without permission gets the normal 404.
+- **Not available locally:** `netlify dev` doesn't load deploy-specific blobs, so test the access check on a deploy preview.
 
 ## Netlify Functions & Auth
 

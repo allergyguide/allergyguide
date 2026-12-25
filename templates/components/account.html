@@ -1,0 +1,8 @@
+{% component account() %}
+{% set tools = load_data(path="/js/tools_versioning.json") %}
+{% set tool_info = tools.account %}
+<div id="account-mount"></div>
+<div id="auth-modal-mount"></div>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" defer></script>
+<script type="module" src="/js/{{ tool_info.file }}"></script>
+{% endcomponent account %}

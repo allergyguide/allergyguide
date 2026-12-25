@@ -82,7 +82,7 @@ export async function fetchFromGithubBinary(
  * @param {string} repo - "user/repo"
  * @param {string} branch - The branch to scan (e.g., "main")
  * @param {string} dirPath - Filter results to this directory (optional) e.g. "tools"
- * @param {string} extension - The file ending (e.g., ".json")
+ * @param {string} extension - The file ending (e.g., ".json"), or "" for every file
  * @returns A Promise resolving to an array of file path strings
  * @throws {Error} If the Git Tree API request fails
 
@@ -102,7 +102,8 @@ export async function getPathsUsingGitTree(
 ): Promise<string[]> {
 	// ?recursive=1 fetches the entire file tree in one go
 	const url = `https://api.github.com/repos/${repo}/git/trees/${branch}?recursive=1`;
-	const ext = extension.startsWith(".") ? extension : `.${extension}`;
+	const ext =
+		!extension || extension.startsWith(".") ? extension : `.${extension}`;
 
 	const response = await fetch(url, {
 		headers: {

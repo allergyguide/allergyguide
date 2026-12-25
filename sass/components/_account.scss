@@ -1,0 +1,39 @@
+@use "../core/variables" as *;
+@use "../core/mixins" as *;
+
+.account-tabs {
+  display: flex;
+  margin-bottom: $core-space-md;
+  border-bottom: 0.0625rem solid $core-color-border;
+
+  button {
+    margin-bottom: -0.0625rem;
+    padding: $core-space-sm $core-space-md;
+    border: none;
+    border-bottom: 0.125rem solid transparent;
+    background: none;
+    color: $core-color-ink-muted;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover {
+      color: $core-color-ink;
+    }
+
+    &[aria-selected="true"] {
+      border-bottom-color: $core-color-primary;
+      color: $core-color-ink;
+    }
+
+    &:focus-visible {
+      @include core-focus;
+    }
+  }
+}
+
+.account-link svg {
+  display: block;
+  width: 1.25rem;
+  height: 1.25rem;
+}

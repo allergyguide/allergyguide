@@ -20,6 +20,10 @@ Uses **Supabase Auth** for identity and a **Zero-Knowledge** vault for custom us
   4. **For Standard Functions (Mutations):** Manually include the token in requests: `Authorization: Bearer ${session.access_token}` for CSRF protection.
   5. If no session, trigger `renderAuthUI("LOGIN", ...)` but do not proceed to `UNLOCK`.
 
+### C. Gated Pages
+
+`/members/<page>/` needs a session and `<page>` in the user's `pages` config list; the vault isn't involved. See "Gated pages" in [DEVELOPMENT.md](DEVELOPMENT.md).
+
 ---
 
 ## 2. Cryptographic Branching
