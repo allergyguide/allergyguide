@@ -9,9 +9,13 @@ in_search_index = false
 
 # Terms of use
 
+**Last updated: December 25, 2026**
+
 **BY USING THIS SITE (allergyguide.ca), YOU AGREE YOU ARE AT LEAST THE AGE OF MAJORITY IN YOUR PROVINCE, TERRITORY, OR JURISDICTION AND ACCEPT THESE TERMS OF USE. IF YOU ARE NOT OF LEGAL AGE OR DO NOT WISH TO BE BOUND BY THESE TERMS OF USE, EXIT THE SITE NOW.**
 
-We reserve the right to change these Terms of Use at any time without notice to you. You agree it is your responsibility to review these Terms periodically. Your continued use of the site constitutes your acceptance of the revised Terms.
+allergyguide.ca is owned and operated by Joshua Yu, a sole proprietor ("we", "us", "our"). Contact: [allergyguideca@gmail.com](mailto:allergyguideca@gmail.com).
+
+We may change these Terms of Use at any time by posting the revised Terms on this page with a new "Last updated" date. We will make reasonable efforts to email account holders about material changes. You agree it is your responsibility to review these Terms periodically. Your continued use of the site constitutes your acceptance of the revised Terms.
 
 ## 1. Medical Disclaimer
 
@@ -37,15 +41,15 @@ No Liability: We have no control over the content, privacy policies, or practice
 
 ## 3. Limitation of Liability
 
-TO THE FULLEST EXTENT PERMITTED BY APPLICABLE LAW, IN NO EVENT SHALL THE WEBSITE CONTENT CREATORS, MAINTAINERS, OR CONTRIBUTORS BE LIABLE FOR ANY DAMAGES (INCLUDING, WITHOUT LIMITATION, INCIDENTAL AND CONSEQUENTIAL DAMAGES, PERSONAL INJURY/WRONGFUL DEATH, LOST PROFITS, OR DAMAGES RESULTING FROM LOST DATA OR BUSINESS INTERRUPTION) RESULTING FROM THE USE OF OR INABILITY TO USE THE WEBSITE OR ITS CONTENT, WHETHER BASED ON WARRANTY, CONTRACT, TORT, OR ANY OTHER LEGAL THEORY, AND WHETHER OR NOT WE ARE ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.
+TO THE FULLEST EXTENT PERMITTED BY APPLICABLE LAW, IN NO EVENT SHALL THE WEBSITE OWNER AND OPERATOR, CONTENT CREATORS, MAINTAINERS, OR CONTRIBUTORS BE LIABLE FOR ANY DAMAGES (INCLUDING, WITHOUT LIMITATION, INCIDENTAL AND CONSEQUENTIAL DAMAGES, PERSONAL INJURY/WRONGFUL DEATH, LOST PROFITS, OR DAMAGES RESULTING FROM LOST DATA OR BUSINESS INTERRUPTION) RESULTING FROM THE USE OF OR INABILITY TO USE THE WEBSITE OR ITS CONTENT, WHETHER BASED ON WARRANTY, CONTRACT, TORT (INCLUDING NEGLIGENCE), OR ANY OTHER LEGAL THEORY, AND WHETHER OR NOT WE ARE ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.
 
 THE TOTAL AGGREGATE LIABILITY FOR ALL CLAIMS ARISING FROM THE USE OF THE WEBSITE OR ITS CONTENT IS LIMITED TO ONE-HUNDRED CANADIAN DOLLARS ($100 CAD). SOME JURISDICTIONS DO NOT PERMIT CERTAIN EXCLUSIONS OR LIMITATIONS OF LIABILITY; IF LOCAL LAW PROHIBITS SOME OR ALL THE FOREGOING LIMITATIONS, THOSE PROVISIONS WILL APPLY ONLY TO THE MAXIMUM EXTENT PERMITTED BY LAW.
 
 ## 4. Indemnification
 
-You agree to indemnify, defend, and hold harmless the website content creators, maintainers, contributors, and distributors from all liabilities, losses, damages, claims, costs, and expenses (including legal fees), that arise from or are connected to:
+You agree to indemnify, defend, and hold harmless the website owner and operator, content creators, maintainers, contributors, and distributors from all liabilities, losses, damages, claims, costs, and expenses (including legal fees), that arise from or are connected to:
 
-- Your use or misuse of the website's content, or
+- Your misuse of the website's content or tools, or
 - Your violation or breach of these Terms of Use, or
 - Your violation of any third-party rights
 
@@ -73,10 +77,11 @@ Unless otherwise noted, the educational text, documentation, and design assets h
 
 ### Authorized User Materials (Proprietary)
 
-**Exceptions to the above:** All downloadable PDF handouts, resources, or other assets bearing the "**Copyright © allergyguide**" notice (regardless of the year) are **NOT** open source. They are strictly proprietary and protected by copyright law.
+**Exceptions to the above:** All downloadable PDF handouts, resources, or other assets bearing the "**Copyright © allergyguide**" notice (regardless of the year) are **NOT** open source. They are strictly proprietary and protected by copyright law. In that notice, "allergyguide" refers to Joshua Yu, operating as allergyguide.
 
 - **Authorized Use:** These materials are licensed for use solely by the authorized user for their direct clinical practice(s).
-- **No Redistribution:** You may NOT redistribute, resell, republish, or post these files on any public-facing website or repository.
+- **Patient Copies:** Authorized users may give printed or electronic copies to their own patients and those patients' caregivers for the patient's care.
+- **No Other Redistribution:** Except for patient copies, you may NOT redistribute, resell, republish, or post these files on any public-facing website or repository.
 
 ## 8. Severability
 

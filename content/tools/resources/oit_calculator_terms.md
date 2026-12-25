@@ -1,7 +1,7 @@
 +++
 title = "OIT CALCULATOR TERMS OF USE"
 date = 2025-11-10
-updated = 2026-01-07
+updated = 2026-12-25
 draft = false
 
 [extra]
@@ -33,13 +33,13 @@ This tool is **_explicitly_** not intended to process any Patient Health Informa
 - **Encrypted custom user assets**: For authorized users, custom foods and protocols can be saved to our database. This data is **encrypted locally in your browser** using your password before it is transmitted to our database.
   - **No Password Recovery**: We do not store your password. **If you lose your password, your custom data is permanently unrecoverable: we have no way of decrypting it.**
 - **PDF Exports and QR Codes**: When generating a PDF, the file is created locally on your device. The PDF includes a QR code designed for technical debugging and verification. This QR code encodes the specific protocol parameters (e.g., food choices, target doses), the version of the tool used to make it, and a log of settings changes.
-  - The QR code information explicitly excludes the "Custom Notes" field to minimize data exposure.
+  - The QR code excludes the "Custom Notes" field, but it **does include food names and may include protocol names that you typed**, including names in the change log. **Never put patient names or other PHI in a food or protocol name.**
   - **User Responsibility**: You acknowledge that by downloading a PDF, you become the custodian of any data visible within it.
 
 ## User Accounts and Security
 
 - **Access Credentials**: You are responsible for maintaining the confidentiality of your login credentials. You acknowledge that your account provides access to proprietary clinical assets licensed specifically for your use.
-- **Unauthorized Use**: You must immediately notify us of any unauthorized use of your account or any other breach of security.
+- **Unauthorized Use**: You must immediately notify us at [allergyguideca@gmail.com](mailto:allergyguideca@gmail.com) of any unauthorized use of your account or any other breach of security.
 
 ## Intellectual Property and Licensing
 
@@ -48,15 +48,16 @@ While the source code for this tool is Open Source (GPLv3), some clinical assets
 - **Source Code**: The underlying logic and code are open-source and licensed under **GPLv3**.
 - **Select Generated PDFs and Handouts**: Some tool assets (e.g. PDF handouts) downloaded through this tool bear the "**Copyright © allergyguide**" notice (regardless of the year). These are **strictly proprietary**.
   - **Authorized Use**: These materials are licensed for use solely by you (the medical professional) for your direct clinical practice.
-  - **No Redistribution**: You may NOT redistribute, resell, republish, or post these files on any public-facing website or repository.
+  - **Patient Copies**: You may give printed or electronic copies to your own patients and their caregivers for the patient's care.
+  - **No Other Redistribution**: Except for patient copies, you may NOT redistribute, resell, republish, or post these files on any public-facing website or repository.
 
 ## Limitation of liability
 
-THIS TOOL IS PROVIDED “AS IS” FOR CLINICAL CALCULATION AND DOCUMENTATION AID ONLY. TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE CREATORS AND DISTRIBUTORS DISCLAIM ALL WARRANTIES, EXPRESS OR IMPLIED, INCLUDING MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.
+THIS TOOL IS PROVIDED “AS IS” FOR CLINICAL CALCULATION AND DOCUMENTATION AID ONLY. TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE OWNER AND OPERATOR, CREATORS, AND DISTRIBUTORS DISCLAIM ALL WARRANTIES, EXPRESS OR IMPLIED, INCLUDING MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.
 
 YOU ACKNOWLEDGE THAT MEDICAL CARE INVOLVES INHERENT RISKS AND THAT THIS TOOL MAY CONTAIN ERRORS OR OMISSIONS. USERS AGREE TO VERIFY ALL OUTPUTS, DOSES, AND CALCULATIONS INDEPENDENTLY BEFORE ANY CLINICAL USE.
 
-TO THE FULLEST EXTENT PERMITTED BY LAW, THE CREATORS, MAINTAINERS, OR ANY CONTRIBUTORS SHALL NOT BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, OR FOR ANY LOSS OF PROFITS, DATA, OR BUSINESS INTERRUPTION ARISING OUT OF OR RELATED TO THE USE OF THIS TOOL. THIS LIMITATION OF LIABILITY EXPLICITLY APPLIES TO, WITHOUT LIMITATION:
+TO THE FULLEST EXTENT PERMITTED BY LAW, THE OWNER AND OPERATOR, CREATORS, MAINTAINERS, OR ANY CONTRIBUTORS SHALL NOT BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, OR FOR ANY LOSS OF PROFITS, DATA, OR BUSINESS INTERRUPTION ARISING OUT OF OR RELATED TO THE USE OF THIS TOOL, WHETHER BASED ON WARRANTY, CONTRACT, TORT (INCLUDING NEGLIGENCE), OR ANY OTHER LEGAL THEORY. THIS LIMITATION OF LIABILITY EXPLICITLY APPLIES TO, WITHOUT LIMITATION:
 
 1. ANY ERRORS, INACCURACIES, OR OMISSIONS IN THE CALCULATED DOSES OR SCHEDULES
 
@@ -70,4 +71,4 @@ NOTHING IN THIS DISCLAIMER SHALL LIMIT LIABILITY FOR GROSS NEGLIGENCE OR WILLFUL
 
 ---
 
-Use of this tool is further subject to the **General Terms of Use** outlined on the main website, including the **Intellectual Property, Third-Party Links, Indemnification, Governing Law, and Severability** clauses. See here: [Terms of Use](/termsofuse).
+Use of this tool is also subject to the full [General Terms of Use](/termsofuse), which form part of these terms, including the **Limitation of Liability (and its $100 CAD total liability cap)**, Indemnification, Governing Law, Intellectual Property, Third-Party Links, and Severability clauses. "We", "us", and "our" have the same meaning as in the General Terms. If the two documents conflict about this tool, these OIT Calculator terms apply.

@@ -1,6 +1,6 @@
 +++
 title = "OIT Calculator"
-description = "Generate EMR and patient ready protocols for oral immunotherapy to any food."
+description = "Calculate and document clinician-directed oral immunotherapy dosing plans for review."
 date = 2025-11-08
 draft = false
 
