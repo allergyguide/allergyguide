@@ -69,6 +69,8 @@ const uuid = data.claims.sub;
 
 ### Building New Auth-Gated Tools
 
+For everything a new gated tool needs, including the account page and user configs, follow the checklist in [TS_TOOL_WORKFLOW.md](TS_TOOL_WORKFLOW.md#5-if-the-tool-needs-login).
+
 When building backends for new tools or migrating old ones:
 
 1. **Use Edge Functions for Latency:** Use Netlify Edge Functions (`netlify/edge-functions/`) instead of standard serverless functions for tasks that block UI rendering (like bootstrapping tool data on login).
