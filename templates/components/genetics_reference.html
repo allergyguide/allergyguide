@@ -1,8 +1,38 @@
 {% component genetics_reference() %}
 {% set tools = load_data(path="/js/tools_versioning.json") %}
 {% set tool_info = tools.genetics_reference %}
+{% set snapshot = load_data(path="/tool_assets/genetics_reference/genetic_panels.json") %}
+{% set presets = load_data(path="_ts/genetics_reference/presets.json") %}
 <div class="genetics_reference" id="genetics-reference-mount">
 	<noscript>This tool needs JavaScript.</noscript>
+	<!-- Static skeleton: same markup as app() in main.ts, which removes it once the panel data loads. -->
+	<div class="gr-skeleton">
+		<div class="gr-setup" inert>
+			<fieldset class="gr-box">
+				<legend>Panels to compare (up to 3)</legend>
+				{%- for vendor in [["BLUEPRINT", "Blueprint Genetics"], ["INVITAE", "Invitae"]] %}
+				<fieldset class="gr-vendor">
+					<legend class="gr-vendor-name">{{ vendor[1] }}</legend>
+					{%- for p in snapshot.panels %}{% if p.source == vendor[0] %}
+					<label class="gr-option"><input type="checkbox">
+					<span>{{ p.name }} <span class="gr-meta">({{ p.genes | length }})</span></span></label>
+					{%- endif %}{% endfor %}
+				</fieldset>
+				{%- endfor %}
+			</fieldset>
+			<fieldset class="gr-box gr-genes-col">
+				<legend><label>Genes to check (optional)</label></legend>
+				<textarea class="core-input gr-genes" rows="6" placeholder="BTK&#10;CYBB, MRE11A" aria-label="Genes to check"></textarea>
+				<p class="gr-meta">One per line or comma-separated. Old names and aliases are matched.</p>
+				<div class="gr-presets"><div class="gr-chips">
+					{%- for p in presets %}
+					<button type="button" class="gr-chip">{{ p.name }}</button>
+					{%- endfor %}
+				</div></div>
+			</fieldset>
+		</div>
+		<p class="gr-meta" role="status">Loading panel data…</p>
+	</div>
 </div>
 <script type="module" src="/js/{{ tool_info.file }}"></script>
 {% endcomponent genetics_reference %}

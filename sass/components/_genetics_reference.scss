@@ -20,6 +20,33 @@
     font-size: t.$core-font-size-sm;
   }
 
+  // Static loading placeholder from the Zola template
+  .gr-skeleton {
+    cursor: wait;
+
+    .gr-setup {
+      opacity: 0.6;
+      animation: gr-pulse 1.5s infinite ease-in-out;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .gr-setup {
+        animation: none;
+      }
+    }
+
+    // Without JS it would never go away
+    @media (scripting: none) {
+      display: none;
+    }
+  }
+
+  @keyframes gr-pulse {
+    50% {
+      opacity: 0.35;
+    }
+  }
+
   // Setup band: panels beside the gene box on desktop
   .gr-setup {
     display: grid;

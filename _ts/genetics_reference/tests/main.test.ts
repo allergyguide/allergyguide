@@ -13,7 +13,8 @@ const snapshotJson = readFileSync(
 /** Loads main.ts fresh against a page URL and the given fetch body, then waits for the first render. */
 async function mount(search: string, body = snapshotJson) {
 	vi.resetModules();
-	document.body.innerHTML = '<div id="genetics-reference-mount"></div>';
+	document.body.innerHTML =
+		'<div id="genetics-reference-mount"><div class="gr-skeleton"></div></div>';
 	history.replaceState(null, "", `/tools/genetics-reference/${search}`);
 	vi.stubGlobal(
 		"fetch",
@@ -24,7 +25,7 @@ async function mount(search: string, body = snapshotJson) {
 	await vi.waitFor(() => {
 		const el = document.getElementById("genetics-reference-mount");
 		expect(el?.children.length).toBeGreaterThan(0);
-		expect(el?.querySelector(".gr-loading")).toBeNull();
+		expect(el?.querySelector(".gr-skeleton")).toBeNull();
 	});
 	return document.getElementById("genetics-reference-mount") as HTMLElement;
 }

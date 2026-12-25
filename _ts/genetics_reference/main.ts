@@ -555,10 +555,6 @@ function writeUrl(state: State) {
 async function init() {
 	const mount = document.getElementById("genetics-reference-mount");
 	if (!mount) return;
-	render(
-		html`<p class="gr-meta gr-loading" role="status">Loading panel data…</p>`,
-		mount,
-	);
 
 	// Never show a partial or stale comparison: a missing or invalid snapshot shows an error only
 	let snapshot: Snapshot;
@@ -570,6 +566,7 @@ async function init() {
 		snapshot = parsed.data;
 	} catch (e) {
 		console.error("Failed to load genetic panel data", e);
+		mount.querySelector(".gr-skeleton")?.remove();
 		render(
 			html`<p class="gr-error" role="alert">
 				The panel data could not be loaded. Please try again later, or check the
@@ -595,6 +592,8 @@ async function init() {
 		clearTimeout(urlTimer);
 		urlTimer = setTimeout(() => writeUrl(state), 300);
 	};
+	// lit-html appends on first render, so the static skeleton from the Zola template has to go first
+	mount.querySelector(".gr-skeleton")?.remove();
 	update({});
 }
 

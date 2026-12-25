@@ -83,7 +83,7 @@ Main job is: _"which of the genes I need does each panel miss, so I can request 
 
 | File                                           | Notes                                                                                                                        |
 | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `templates/components/genetics_reference.html` | Mount point `#genetics-reference-mount`, called from `content/tools/genetics-reference.md` as `{{ <genetics_reference /> }}` |
+| `templates/components/genetics_reference.html` | Mount point `#genetics-reference-mount`, called from `content/tools/genetics-reference.md` as `{{ <genetics_reference /> }}`. Holds the static loading skeleton: keep its markup in step with `picker()` and `geneBox()` in `main.ts` |
 | `main.ts`                                      | lit-html UI, state, URL sync, snapshot loading                                                                               |
 | `compare.ts`                                   | Pure logic, no DOM: rows, regions, pasted-list matching, presets, panel slugs                                                |
 | `match.ts`                                     | `createMatcher(snapshot)`: pasted name to panel gene                                                                         |
