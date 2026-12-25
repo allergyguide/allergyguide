@@ -1027,3 +1027,42 @@
   gap: v.$core-space-sm;
   padding: v.$core-space-md;
 }
+
+.med-error {
+  color: v.$core-color-red;
+}
+
+// Static loading placeholder from the Zola template
+.med-skeleton {
+  cursor: wait;
+
+  .med-skeleton-controls {
+    opacity: 0.6;
+    animation: med-pulse 1.5s infinite ease-in-out;
+  }
+
+  .med-skeleton-card {
+    min-height: 60vh;
+    padding: v.$core-space-md;
+    border: 0.0625rem solid v.$core-color-border;
+    border-radius: 0.375rem;
+    background-color: v.$core-color-surface;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .med-skeleton-controls {
+      animation: none;
+    }
+  }
+
+  // Without JS it would never go away
+  @media (scripting: none) {
+    display: none;
+  }
+}
+
+@keyframes med-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}

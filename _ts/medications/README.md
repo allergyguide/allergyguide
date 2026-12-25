@@ -4,7 +4,7 @@
 
 Unidirectional data flow and stateless components where possible.
 
-- **`main.ts`**: entry point. Fetches medication TOML database at runtime, handles fuzzy search and category filtering, and mounts the interactive index (`mountMedIndex`).
+- **`main.ts`**: entry point. Fetches medication TOML database at runtime, handles fuzzy search and category filtering, and mounts the interactive index (`mountMedIndex`). Clears the static loading skeleton in `templates/components/med_index.html`, and shows an error in every mount if the data fails to load.
 - **`components.ts`**: Contains the pure functions and `lit-html` templates (e.g., `medCardTemplate`) responsible for rendering individual medication cards. This handles complex UI logic like dose filtering pills and markdown parsing.
 - **`schema.ts`**: Zod validation schema that ensures strict runtime type-safety for the TOML data.
 

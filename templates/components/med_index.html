@@ -1,5 +1,18 @@
 {% component med_index() %}
 {% set tools = load_data(path="static/js/tools_versioning.json") %}
 <script type="module" src="/js/{{ tools.medications.file }}"></script>
-<div id="med-index-mount"></div>
+<div id="med-index-mount">
+	<noscript>The medication index needs JavaScript.</noscript>
+	{#- Loading placeholder: same search bar as medIndexTemplate() in components.ts. main.ts clears it. #}
+	<div class="med-index med-skeleton">
+		<div class="med-skeleton-controls" inert>
+			<div class="med-search-bar">
+				<input type="text" class="med-search-input" placeholder="Search medications by generic or brand (i.e. cetirizine, dupilumab)..." aria-label="Search medications">
+				<select class="med-province-select" aria-label="Province"><option>All Provinces</option></select>
+			</div>
+			<div class="med-categories"><button type="button" class="med-category-btn">All</button></div>
+		</div>
+		<div class="med-skeleton-card"><p role="status">Loading medication data…</p></div>
+	</div>
+</div>
 {% endcomponent med_index %}

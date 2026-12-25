@@ -1,4 +1,4 @@
-import { render } from "lit-html";
+import { html, render } from "lit-html";
 import {
 	medCardTemplate,
 	mountMedIndex,
@@ -12,6 +12,12 @@ import type { MedicationDatabase } from "./schema";
  * Initializes the medications app by fetching the JSON database once and mounting lit-html components
  */
 async function initMedications() {
+	const indexMount = document.getElementById("med-index-mount");
+	const islandMounts =
+		document.querySelectorAll<HTMLElement>(".med-card-mount");
+	for (const mount of islandMounts)
+		render(html`<p role="status">Loading medication…</p>`, mount);
+
 	// Already parsed by zod at build time (build-validate-medications.mts writes the parsed output), so no client-side validation
 	let db: MedicationDatabase;
 	try {
@@ -20,18 +26,26 @@ async function initMedications() {
 		db = await res.json();
 	} catch (e) {
 		console.error("Failed to load medication JSON data", e);
+		indexMount?.replaceChildren();
+		for (const mount of [indexMount, ...islandMounts]) {
+			if (!mount) continue;
+			render(
+				html`<p class="med-error" role="alert">Medication data could not be loaded. Please try again later.</p>`,
+				mount,
+			);
+		}
 		return;
 	}
 
 	// Check for the full Index App mount
-	const indexMount = document.getElementById("med-index-mount");
 	if (indexMount) {
+		// lit-html appends on first render, so the static skeleton from the Zola template has to go first
+		indexMount.replaceChildren();
 		console.log("Mounting Med Index App");
 		mountMedIndex(db, indexMount);
 	}
 
 	// Check for Popup Islands
-	const islandMounts = document.querySelectorAll(".med-card-mount");
 	islandMounts.forEach((mount) => {
 		const drugId = mount.getAttribute("data-drug-id");
 		if (drugId && db[drugId]) {
@@ -58,7 +72,7 @@ async function initMedications() {
 						true,
 						startInd,
 					),
-					mount as HTMLElement,
+					mount,
 				);
 			};
 
@@ -72,7 +86,7 @@ async function initMedications() {
 			// "placeholder" marks a card not written yet; any other missing ID is likely a typo
 			if (drugId !== "placeholder")
 				console.warn(`Drug ID ${drugId} not found in database.`);
-			render(placeholderCardTemplate(), mount as HTMLElement);
+			render(placeholderCardTemplate(), mount);
 		}
 	});
 }
