@@ -16,7 +16,9 @@ const setSession = (email: string | null) =>
 
 const mount = () => document.getElementById("account-mount") as HTMLElement;
 const links = () =>
-	[...mount().querySelectorAll("a")].map((a) => a.getAttribute("href"));
+	[...mount().querySelectorAll(".account-links a")].map((a) =>
+		a.getAttribute("href"),
+	);
 
 describe("nextPath", () => {
 	it("returns to the gated page", () => {
@@ -43,18 +45,22 @@ describe("account page", () => {
 		document.body.innerHTML = '<div id="account-mount"></div>';
 		vi.stubGlobal(
 			"fetch",
-			vi.fn(async () => Response.json({ pages: ["demo-page"], tools: {} })),
+			vi.fn(async () =>
+				Response.json({
+					pages: ["demo-page"],
+					tools: { oit_calculator: {}, unknown_tool: {} },
+				}),
+			),
 		);
 	});
 
-	it("lists the user's pages, with logout in the other tab", async () => {
+	it("shows the user's email, pages and known tools", async () => {
 		setSession("a@b.c");
 		await init();
-		await vi.waitFor(() => expect(links()).toEqual(["/members/demo-page/"]));
-
-		document.getElementById("account-tab-account")?.click();
-		expect(mount().textContent).toContain("a@b.c");
-		expect(mount().textContent).toContain("Log out");
+		await vi.waitFor(() =>
+			expect(links()).toEqual(["/members/demo-page/", "/oit/"]),
+		);
+		expect(mount().querySelector("h1")?.textContent).toBe("a@b.c");
 		expect(renderAuthUI).not.toHaveBeenCalled();
 	});
 
@@ -66,6 +72,8 @@ describe("account page", () => {
 		setSession("a@b.c");
 		await init();
 		await vi.waitFor(() => expect(mount().textContent).toContain(message));
+		// Account management stays usable either way
+		expect(mount().textContent).toContain("Delete account");
 	});
 
 	it("asks logged-out visitors to log in, then shows their pages", async () => {
@@ -76,6 +84,6 @@ describe("account page", () => {
 
 		setSession("a@b.c");
 		await onSuccess?.();
-		await vi.waitFor(() => expect(links()).toEqual(["/members/demo-page/"]));
+		await vi.waitFor(() => expect(links()).toContain("/members/demo-page/"));
 	});
 });

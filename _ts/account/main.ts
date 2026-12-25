@@ -1,13 +1,20 @@
-import { html, nothing, render, type TemplateResult } from "lit-html";
+import { html, nothing, render } from "lit-html";
 import { supabase } from "../core/api/supabase";
 import { lockAndSignOut } from "../core/auth/login-client";
 import { renderAuthUI } from "../core/ui/auth-modals";
 
-type Tab = "pages" | "account";
-const TABS: { id: Tab; label: string }[] = [
-	{ id: "pages", label: "Your pages" },
-	{ id: "account", label: "Account" },
-];
+const CONTACT_EMAIL = "allergyguideca@gmail.com";
+
+/** Tools in a user's config that have a page to link to */
+const TOOLS: Record<string, { href: string; title: string }> = {
+	oit_calculator: { href: "/oit/", title: "OIT calculator" },
+	ofc_index: { href: "/tools/ofc-index/", title: "Oral food challenge index" },
+};
+
+interface Access {
+	pages: string[];
+	tools: string[];
+}
 
 /** Gated page to return to after login. Only gated pages, so a crafted link can't send users to another site. */
 export function nextPath(search: string): string | null {
@@ -21,90 +28,107 @@ export function pageTitle(page: string): string {
 	return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-/** The pages listed in the user's own config */
-async function fetchPages(): Promise<string[]> {
+/** What the user's own config gives them access to */
+async function fetchAccess(): Promise<Access> {
 	const res = await fetch("/.netlify/functions/get-secure-asset?file=me.json");
-	if (!res.ok) throw new Error(`Loading pages failed: ${res.status}`);
-	const { pages } = await res.json();
-	return Array.isArray(pages) ? pages : [];
+	if (!res.ok) throw new Error(`Loading access failed: ${res.status}`);
+	const { pages, tools } = await res.json();
+	return {
+		pages: Array.isArray(pages) ? pages : [],
+		tools: Object.keys(tools ?? {}).filter((tool) => tool in TOOLS),
+	};
 }
 
-function showAccount(mount: HTMLElement, email: string, next: string | null) {
-	let activeTab: Tab = "pages";
-	let pages: string[] | "loading" | "error" = "loading";
+const linkList = (links: { href: string; title: string }[]) => html`
+	<ul class="account-links">
+		${links.map(
+			({ href, title }) => html`
+				<li>
+					<a href=${href}>
+						<span>${title}</span>
+						<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>
+					</a>
+				</li>
+			`,
+		)}
+	</ul>
+`;
 
-	const select = (tab: Tab) => {
-		activeTab = tab;
-		update();
-	};
-	const onKeydown = (e: KeyboardEvent) => {
-		if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-		e.preventDefault();
-		const step = e.key === "ArrowRight" ? 1 : TABS.length - 1;
-		const i = TABS.findIndex((t) => t.id === activeTab);
-		select(TABS[(i + step) % TABS.length].id);
-		document.getElementById(`account-tab-${activeTab}`)?.focus();
-	};
-
-	const pagesPanel = (): TemplateResult => {
-		if (pages === "loading") return html`<p>Loading…</p>`;
-		if (pages === "error")
-			return html`<p role="alert">Could not load your pages. Reload to try again, or log out and back in.</p>`;
-		if (pages.length === 0)
-			return html`<p>No pages have been shared with your account.</p>`;
-		return html`
-			<ul>
-				${pages.map((page) => html`<li><a href="/members/${page}/">${pageTitle(page)}</a></li>`)}
-			</ul>
-		`;
-	};
-	const accountPanel = () => html`
-		<p>Logged in as <strong>${email}</strong></p>
-		<button type="button" class="core-btn core-btn-secondary" @click=${() => lockAndSignOut()}>Log out</button>
+const accessTemplate = (access: Access | "loading" | "error") => {
+	if (access === "error")
+		return html`<p class="account-error" role="alert">Could not load your pages and tools. Reload to try again, or log out and back in.</p>`;
+	const loading = access === "loading";
+	return html`
+		<section aria-labelledby="account-pages" aria-busy=${loading ? "true" : "false"}>
+			<h2 id="account-pages">Your pages</h2>
+			${
+				loading
+					? html`<div class="account-skeleton"><span class="sr-only">Loading your pages</span></div>`
+					: access.pages.length > 0
+						? linkList(
+								access.pages.map((page) => ({
+									href: `/members/${page}/`,
+									title: pageTitle(page),
+								})),
+							)
+						: html`<p>No pages have been shared with you yet. They'll appear here when they are.</p>`
+			}
+		</section>
+		${
+			!loading && access.tools.length > 0
+				? html`
+					<section aria-labelledby="account-tools">
+						<h2 id="account-tools">Your tools</h2>
+						${linkList(access.tools.map((tool) => TOOLS[tool]))}
+					</section>
+				`
+				: nothing
+		}
 	`;
+};
 
-	const update = () =>
+async function showAccount(
+	mount: HTMLElement,
+	email: string,
+	next: string | null,
+) {
+	const update = (access: Access | "loading" | "error") =>
 		render(
 			html`
-				<h1>Your account</h1>
-				${
-					// A link, not a redirect: if the server rejects this session, a redirect would loop
-					next
-						? html`<p><a href=${next}>Continue to the page you opened</a></p>`
-						: nothing
-				}
-				<div class="account-tabs" role="tablist" aria-label="Account sections" @keydown=${onKeydown}>
-					${TABS.map(
-						({ id, label }) => html`
-							<button
-								type="button"
-								role="tab"
-								id="account-tab-${id}"
-								aria-selected=${activeTab === id ? "true" : "false"}
-								aria-controls="account-panel"
-								tabindex=${activeTab === id ? "0" : "-1"}
-								@click=${() => select(id)}
-							>${label}</button>
-						`,
-					)}
-				</div>
-				<div role="tabpanel" id="account-panel" aria-labelledby="account-tab-${activeTab}">
-					${activeTab === "pages" ? pagesPanel() : accountPanel()}
+				<div class="account">
+					<div class="account-header">
+						<h1>${email}</h1>
+						<button type="button" class="core-btn core-btn-secondary" @click=${() => lockAndSignOut()}>Log out</button>
+					</div>
+					${
+						// A link, not a redirect: if the server rejects this session, a redirect would loop
+						next
+							? html`<p><a href=${next}>Continue to the page you opened</a></p>`
+							: nothing
+					}
+					${accessTemplate(access)}
+					<section aria-labelledby="account-manage">
+						<h2 id="account-manage">Manage account</h2>
+						<h3>Password</h3>
+						<p>We don't store your password and can't recover it. If you lose it, you also lose your saved foods and protocols.</p>
+						<h3>Delete account</h3>
+						<p>
+							Email <a href="mailto:${CONTACT_EMAIL}?subject=Delete%20my%20account">${CONTACT_EMAIL}</a>
+							from this address. We'll delete your account along with your saved foods and protocols.
+						</p>
+					</section>
 				</div>
 			`,
 			mount,
 		);
 
-	update();
-	fetchPages()
-		.then((result) => {
-			pages = result;
-		})
-		.catch((err) => {
-			console.error(err);
-			pages = "error";
-		})
-		.then(update);
+	update("loading");
+	try {
+		update(await fetchAccess());
+	} catch (err) {
+		console.error(err);
+		update("error");
+	}
 }
 
 export async function init() {

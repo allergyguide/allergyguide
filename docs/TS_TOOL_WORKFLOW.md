@@ -72,6 +72,24 @@ Note:
 - **Locally:** You may accumulate multiple versions of the JS files in `static/js/` as you work; don't commit the generated files in `static/js/`
 - **Netlify:** The site is built from a fresh clone, so `static/js/` starts 'empty' and is populated only with the artifacts for the current commit.
 
+### 5. If the tool needs login
+
+Use the same key used in tools_versioning.json everywhere, e.g. `my_new_tool`.
+
+In this repo:
+
+- [ ] **Backend:** add an edge function in `netlify/edge-functions/` that checks the session and `tools.my_new_tool` in the user's config, and declare its route in `netlify.toml`. See "Building New Auth-Gated Tools" in [AUTH.md](AUTH.md).
+- [ ] **Private files, if any:** fetch them in `scripts/build-fetch-secure-assets.mts`. See "Generating secure content for tools" in [DEVELOPMENT.md](DEVELOPMENT.md).
+- [ ] **Account page:** add the tool to `TOOLS` in `_ts/account/main.ts` and bump `account` in `tools_versioning.json`. Without this the tool still works, but isn't listed under "Your tools".
+- [ ] **New users:** add it to `defaultConfig` in `_internal-tools/users.ts` if everyone invited from now on should get it.
+
+In the private repo:
+
+- [ ] **Lint:** add the tool and its config fields to `KNOWN_TOOLS` in `_tools/config-lint/index.mts`, plus its folder to `SYNCED_FOLDERS` (or single files to `SYNCED_FILES`) if it has private files.
+- [ ] **Existing users:** add `my_new_tool` under `tools` in the config of each user who should have it
+
+Gated pages (`/members/<page>/`) need none of this. See "Gated pages" in [DEVELOPMENT.md](DEVELOPMENT.md).
+
 ## Technical Details
 
 - **Bundler:** `esbuild`
