@@ -61,7 +61,10 @@ describe("genetics reference page", () => {
 		expect(el.textContent).toContain("Pick at least one panel");
 	});
 
-	it("restores panels from the URL, heads columns with short names and filters by region", async () => {
+	// The timeouts here and below: rendering 3 full panels passes 5 s when the whole suite runs at once
+	it("restores panels from the URL, heads columns with short names and filters by region", {
+		timeout: 20_000,
+	}, async () => {
 		const el = await mount(`?panels=${PID},${INVITAE_IEI}`);
 		const cols = [...el.querySelectorAll(".gr-col-name")].map((a) =>
 			a.textContent?.split(" (")[0].trim(),
@@ -290,7 +293,9 @@ describe("genetics reference page", () => {
 		]);
 	});
 
-	it("disables more panels once 3 are selected", async () => {
+	it("disables more panels once 3 are selected", {
+		timeout: 20_000,
+	}, async () => {
 		const el = await mount(`?panels=${PID},${INVITAE_IEI},invitae-cvid`);
 		const boxes = [
 			...el.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'),
