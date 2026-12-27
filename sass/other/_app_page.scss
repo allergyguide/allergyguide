@@ -266,12 +266,10 @@ body:has(.clinical-app-container) {
     }
 
     .clinical-app-actions {
-      width: 100%;
       max-width: 100%;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
       gap: 0.5rem;
-      padding-bottom: 0.25rem;
       scrollbar-width: none;
 
       &::-webkit-scrollbar {
