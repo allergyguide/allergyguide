@@ -1,0 +1,246 @@
+# Asthma toolkit: the one-click regimens, and what the yellow zone suggests for them. `product` is an id in inhalers.toml.
+# A published increase fills in only when the inhaler, puffs and frequency match exactly, so check both when changing a dose.
+
+# =====================================================================
+# YELLOW ZONE
+# =====================================================================
+# Prefilled in the yellow zone lines when the maintenance inhaler and dose match exactly, from age 12 (tagged 18+).
+# Source:
+#   Table 1 (Canada, adults) of Kouri A, Jackson L, Kaplan A, Gupta S. Practical and evidence-based guidance for yellow zone medication escalation in adult asthma action plans. CJRCCSM 2026. Licensed CC BY-NC.
+#
+# All are for 7-14 days. Regimens where there's prednisone only (i.e. Enerzair, Atectura 320, Zenhale 200, Qvar 100 2 puffs BID) are left out.
+#
+# smart      the inhaler is also the reliever. Without it, the row applies with a SABA reliever
+# add        taken on top of the usual inhaler, instead of replacing its dose
+# off_label  the source marks the dose as above the product monograph's daily limit
+
+yellow_increases = [
+  # ICS monotherapy
+  { product = "flovent_125", puffs = 1, freq = "BID", to = { product = "flovent_125", puffs = 4, freq = "BID" } },
+  { product = "flovent_125", puffs = 2, freq = "BID", to = { product = "flovent_125", puffs = 4, freq = "QID" } },
+  { product = "flovent_250", puffs = 1, freq = "BID", to = { product = "flovent_250", puffs = 4, freq = "BID" } },
+  { product = "flovent_250", puffs = 2, freq = "BID", to = { product = "flovent_250", puffs = 4, freq = "BID" } },
+  { product = "flovent_diskus_100", puffs = 1, freq = "BID", to = { product = "flovent_diskus_100", puffs = 4, freq = "BID" } },
+  { product = "flovent_diskus_250", puffs = 1, freq = "BID", to = { product = "flovent_diskus_250", puffs = 4, freq = "BID" } },
+  { product = "flovent_diskus_500", puffs = 1, freq = "BID", to = { product = "flovent_diskus_500", puffs = 2, freq = "BID" } },
+  { product = "arnuity_100", puffs = 1, freq = "OD", off_label = true, to = { product = "arnuity_100", puffs = 4, freq = "OD" } },
+  { product = "arnuity_200", puffs = 1, freq = "OD", off_label = true, to = { product = "arnuity_200", puffs = 4, freq = "OD" } },
+  { product = "pulmicort_100", puffs = 1, freq = "BID", to = { product = "pulmicort_100", puffs = 4, freq = "BID" } },
+  { product = "pulmicort_200", puffs = 1, freq = "BID", to = { product = "pulmicort_200", puffs = 4, freq = "BID" } },
+  { product = "pulmicort_400", puffs = 1, freq = "BID", to = { product = "pulmicort_400", puffs = 3, freq = "BID" } },
+  { product = "qvar_50", puffs = 1, freq = "BID", to = { product = "qvar_50", puffs = 4, freq = "BID" } },
+  { product = "qvar_100", puffs = 1, freq = "BID", to = { product = "qvar_100", puffs = 4, freq = "BID" } },
+  { product = "alvesco_100", puffs = 1, freq = "OD", to = { product = "alvesco_100", puffs = 4, freq = "OD" } },
+  { product = "alvesco_200", puffs = 1, freq = "OD", to = { product = "alvesco_200", puffs = 4, freq = "OD" } },
+  { product = "alvesco_200", puffs = 2, freq = "OD", to = { product = "alvesco_200", puffs = 4, freq = "BID" } },
+  { product = "asmanex_200", puffs = 1, freq = "OD", to = { product = "asmanex_200", puffs = 4, freq = "OD" } },
+  { product = "asmanex_400", puffs = 1, freq = "OD", off_label = true, to = { product = "asmanex_400", puffs = 4, freq = "OD" } },
+  # ICS/LABA combination therapy
+  { product = "advair_diskus_100", puffs = 1, freq = "BID", add = true, to = { product = "flovent_diskus_100", puffs = 3, freq = "BID" } },
+  { product = "advair_diskus_250", puffs = 1, freq = "BID", add = true, to = { product = "flovent_diskus_250", puffs = 3, freq = "BID" } },
+  { product = "advair_diskus_500", puffs = 1, freq = "BID", add = true, to = { product = "flovent_diskus_500", puffs = 1, freq = "BID" } },
+  { product = "advair_125", puffs = 2, freq = "BID", add = true, to = { product = "flovent_250", puffs = 3, freq = "BID" } },
+  { product = "advair_250", puffs = 2, freq = "BID", add = true, to = { product = "flovent_250", puffs = 2, freq = "BID" } },
+  { product = "symbicort_100", puffs = 1, freq = "BID", to = { product = "symbicort_100", puffs = 4, freq = "BID" } },
+  { product = "symbicort_200", puffs = 1, freq = "BID", to = { product = "symbicort_200", puffs = 4, freq = "BID" } },
+  { product = "symbicort_200", puffs = 2, freq = "BID", add = true, to = { product = "pulmicort_400", puffs = 2, freq = "BID" } },
+  { product = "symbicort_200", puffs = 1, freq = "BID", smart = true, to = { product = "symbicort_200", puffs = 4, freq = "BID" } },
+  { product = "breo_100", puffs = 1, freq = "OD", add = true, off_label = true, to = { product = "arnuity_100", puffs = 3, freq = "OD" } },
+  { product = "breo_200", puffs = 1, freq = "OD", add = true, off_label = true, to = { product = "arnuity_200", puffs = 3, freq = "OD" } },
+  { product = "atectura_80", puffs = 1, freq = "OD", off_label = true, to = { product = "atectura_80", puffs = 4, freq = "OD" } },
+  { product = "atectura_160", puffs = 1, freq = "OD", off_label = true, to = { product = "atectura_160", puffs = 4, freq = "OD" } },
+  { product = "trelegy_100", puffs = 1, freq = "OD", add = true, off_label = true, to = { product = "arnuity_100", puffs = 3, freq = "OD" } },
+  { product = "trelegy_200", puffs = 1, freq = "OD", add = true, off_label = true, to = { product = "arnuity_200", puffs = 3, freq = "OD" } },
+]
+
+# Oral steroid to keep at home: the buttons, and the wording they fill in after "start". "____" is room to write.
+# Under 12 the dose is weight-based, to be worked out by the prescriber. Maximum of 12 mg: GINA 2026, Box 9-2 and Box 12-4.
+
+oral_steroids = [
+  { age = "12plus", label = "Pred 40", dose = "prednisone 40 mg once a day for 5-7 days" },
+  { age = "12plus", label = "Pred 50", dose = "prednisone 50 mg once a day for 5-7 days" },
+  { age = "6to11", label = "Dex", dose = "dexamethasone 0.3 - 0.6 mg / kg (maximum 12 mg) once a day for 1-2 days" },
+  { age = "under6", label = "Dex", dose = "dexamethasone 0.3 - 0.6 mg / kg (maximum 12 mg) once a day for 1-2 days" },
+]
+
+# =====================================================================
+# REGIMENS (the one-click buttons, in this order)
+# =====================================================================
+
+[[presets]]
+id = "symbicort-prn"
+age = "12plus"
+label = "Symbicort 200 PRN"
+detail = "1-2 puffs BID PRN"
+items = [{ product = "symbicort_200", puffs = [1, 2], freq = "BID PRN" }]
+
+[[presets]]
+id = "symbicort-smart-1"
+age = "12plus"
+label = "Symbicort 200 SMART"
+detail = "1 puff BID + 1-2 puffs PRN"
+items = [
+  { product = "symbicort_200", puffs = [
+    1,
+    1,
+  ], freq = "BID" },
+  { product = "symbicort_200", puffs = [
+    1,
+    2,
+  ], freq = "PRN" },
+]
+
+[[presets]]
+id = "symbicort-smart-2"
+age = "12plus"
+label = "Symbicort 200 SMART"
+detail = "2 puffs BID + 1-2 puffs PRN"
+items = [
+  { product = "symbicort_200", puffs = [
+    2,
+    2,
+  ], freq = "BID" },
+  { product = "symbicort_200", puffs = [
+    1,
+    2,
+  ], freq = "PRN" },
+]
+
+[[presets]]
+id = "atectura-160"
+age = "12plus"
+label = "Atectura 160/150"
+detail = "1 puff OD + Ventolin PRN"
+items = [
+  { product = "atectura_160", puffs = [
+    1,
+    1,
+  ], freq = "OD" },
+  { product = "ventolin", puffs = [
+    1,
+    2,
+  ], freq = "Q4H PRN" },
+]
+
+[[presets]]
+id = "enerzair"
+age = "12plus"
+label = "Enerzair 160/50/150"
+detail = "1 puff OD + Ventolin PRN"
+items = [
+  { product = "enerzair", puffs = [
+    1,
+    1,
+  ], freq = "OD" },
+  { product = "ventolin", puffs = [
+    1,
+    2,
+  ], freq = "Q4H PRN" },
+]
+
+[[presets]]
+id = "trelegy-200"
+age = "12plus"
+label = "Trelegy 200/62.5/25"
+detail = "1 puff OD + Ventolin PRN"
+items = [
+  { product = "trelegy_200", puffs = [
+    1,
+    1,
+  ], freq = "OD" },
+  { product = "ventolin", puffs = [
+    1,
+    2,
+  ], freq = "Q4H PRN" },
+]
+
+[[presets]]
+id = "ventolin-ics-12plus"
+age = "12plus"
+label = "Ventolin + Alvesco PRN"
+detail = "taken together, no maintenance"
+items = [
+  { product = "ventolin", puffs = [
+    1,
+    2,
+  ], freq = "Q4H PRN" },
+  { product = "alvesco_200", puffs = [
+    1,
+    1,
+  ], freq = "WITH RELIEVER" },
+]
+
+[[presets]]
+id = "alvesco-6to11"
+age = "6to11"
+label = "Alvesco 200"
+detail = "1 puff OD + Ventolin PRN"
+items = [
+  { product = "alvesco_200", puffs = [
+    1,
+    1,
+  ], freq = "OD" },
+  { product = "ventolin", puffs = [
+    1,
+    2,
+  ], freq = "Q4H PRN" },
+]
+
+[[presets]]
+id = "alvesco-medium-6to11"
+age = "6to11"
+label = "Alvesco 200"
+detail = "2 puffs OD + Ventolin PRN"
+items = [
+  { product = "alvesco_200", puffs = [
+    2,
+    2,
+  ], freq = "OD" }, # medium, common in practice. Above the approved 200 mcg/day
+  { product = "ventolin", puffs = [
+    1,
+    2,
+  ], freq = "Q4H PRN" },
+]
+
+[[presets]]
+id = "ventolin-ics-6to11"
+age = "6to11"
+label = "Ventolin + Alvesco PRN"
+detail = "taken together, no maintenance"
+items = [
+  { product = "ventolin", puffs = [
+    1,
+    2,
+  ], freq = "Q4H PRN" },
+  { product = "alvesco_200", puffs = [
+    1,
+    1,
+  ], freq = "WITH RELIEVER" },
+]
+
+# Under 6: starter regimens from BC 2023, to be reviewed
+[[presets]]
+id = "flovent-low-under6"
+age = "under6"
+label = "Flovent 50"
+detail = "1 puff BID + Ventolin PRN"
+items = [
+  { product = "flovent_50", puffs = [1, 1], freq = "BID" },   # low
+  { product = "ventolin", puffs = [2, 4], freq = "Q4H PRN" },
+]
+
+[[presets]]
+id = "flovent-medium-under6"
+age = "under6"
+label = "Flovent 50"
+detail = "2 puffs BID + Ventolin PRN"
+items = [
+  { product = "flovent_50", puffs = [
+    2,
+    2,
+  ], freq = "BID" }, # medium, and the maximum at ages 1-4
+  { product = "ventolin", puffs = [
+    2,
+    4,
+  ], freq = "Q4H PRN" },
+]

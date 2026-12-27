@@ -1,0 +1,139 @@
+# Asthma toolkit: wording and links. No doses here.
+
+# =====================================================================
+# RESOURCES TAB
+# =====================================================================
+# Sections show in this order. Each can have points (plain text), links (https only), or both.
+
+# [[resources]]
+# title = "Placeholder"
+# points = ["point 1", "p2"]
+
+[[resources]]
+title = "Inhaler technique"
+
+[[resources.links]]
+title = "Videos for each inhaler type"
+url = "https://cts-sct.ca/covid-19/how-to-properly-use-an-inhaler/"
+note = "English and French videos: puffer with or without a spacer or mask, Turbuhaler (Symbicort), Breezhaler (Enerzair, Atectura), Ellipta (Trelegy), Diskus and Respimat (Spiriva). Canadian Thoracic Society."
+
+[[resources]]
+title = "For patients and families"
+
+[[resources.links]]
+title = "Asthma attack toolkit"
+url = "https://asthma.ca/wp-content/uploads/2022/11/Asthma-Canada-Asthma-Attack-Toolkit-2022-3.pdf"
+note = "Warning signs of an attack and what to do. Asthma Canada, PDF."
+
+[[resources.links]]
+title = "Triggers booklet"
+url = "https://asthma.ca/wp-content/uploads/2020/06/BreatheEasy-Triggers_optimized_EN.pdf"
+note = "Managing triggers in your environment. Asthma Canada, PDF."
+
+[[resources.links]]
+title = "Medications booklet"
+url = "https://asthma.ca/wp-content/uploads/2020/06/BreatheEasy_Medications-Final-2022-EN.pdf"
+note = "Asthma medications and using them as prescribed. Asthma Canada, PDF."
+
+[[resources.links]]
+title = "Asthma in schools"
+url = "https://asthma.ca/wp-content/uploads/2020/06/Asthma-Management-in-Schools-Best-Practices_optimized_EN.pdf"
+note = "Best practices to share with a child's school. Asthma Canada, PDF."
+
+[[resources.links]]
+title = "All Asthma Canada handouts"
+url = "https://asthma.ca/get-help/resources/"
+note = "The full list, with French versions of most of them."
+
+[[resources.links]]
+title = "American Lung Association"
+url = "https://www.lung.org/lung-health-diseases/lung-disease-lookup/asthma"
+note = "Symptoms, treatment and day-to-day management. American, so drug names and phone lines can differ."
+
+[[resources]]
+title = "For clinicians"
+
+[[resources.links]]
+title = "Yellow zone: stepping up medication in adults"
+url = "https://assets.allergyguide.ca/papers/asthma-kouri-2026.pdf"
+note = "Clinical review of adult action plans. Kouri et al., 2026, PDF."
+
+[[resources.links]]
+title = "Inhaler Guide"
+url = "https://www.inhalerguide.ca/"
+note = "Look up and compare inhalers available in Canada."
+
+[[resources.links]]
+title = "All CTS asthma tools"
+url = "https://cts-sct.ca/guideline-library/knowledge-tools-resources/asthma/"
+note = "Canadian Thoracic Society list, including patient decision aids and spirometry guides."
+
+# ---------------------------------------------------------------------------
+# HANDOUT PAGE 2: general information, the same for every plan.
+# Sections print in this order down `column` 1, 2 or 3. It must fit on one page: the tests check.
+# `checklist = true` prints boxes to tick. `qr` prints a QR code for that link under the section.
+# ---------------------------------------------------------------------------
+
+[[handout]]
+column = 1
+title = "What is asthma?"
+points = [
+  "Asthma makes the airways in your lungs inflamed and sensitive.",
+  "When something sets it off, the airways tighten. This causes cough, wheeze, chest tightness or trouble breathing.",
+  "Poorly controlled asthma can lead to life-threatening flares.",
+  "Symptoms can come and go, but the inflammation can be there even when you feel well.",
+  "With good treatment, most people sleep, play, work and exercise normally.",
+]
+
+[[handout]]
+column = 1
+title = "How inhalers help"
+points = [
+  "Inhalers with a steroid treat the inflammation and help prevent attacks. Take them the way your plan says.",
+  "Needing your rescue inhalers more often than usual is a sign that your asthma is getting worse.",
+  "Rinse your mouth and spit after using an inhaler with a steroid.",
+]
+
+[[handout]]
+column = 2
+title = "Common triggers"
+checklist = true
+points = [
+  "Colds, flu and other infections",
+  "Smoke: tobacco, vaping, cannabis, wildfires",
+  "Airborne allergens (i.e. pollen, pet dander)",
+  "Exercise",
+  "Cold air or weather changes",
+  "Strong smells, sprays and cleaning products",
+]
+
+[[handout]]
+column = 2
+title = "What you can do"
+points = [
+  "Avoid your triggers where you can. However, do not avoid exercise (talk to us if it causes symptoms)!",
+  "Keep your home and car free of smoke and vaping.",
+  "Ask us which vaccines you need, such as the yearly flu shot.",
+]
+
+[[handout]]
+column = 3
+title = "Use your inhaler the right way"
+# https://pubmed.ncbi.nlm.nih.gov/27060726/ and also GINA 2026, page 117: "Most patients (up to 70–80%) do not use their inhaler correctly."
+points = [
+  "Most people (around 75%) do not use their inhaler correctly. This means less medicine reaches the lungs.",
+  "Scan the code to watch a video for your type of inhaler.",
+  "Bring your inhalers to every visit and show us how you use them.",
+  "Check the dose counter and expiry date, so you do not run out.",
+]
+qr = "https://cts-sct.ca/covid-19/how-to-properly-use-an-inhaler/"
+
+[[handout]]
+column = 3
+title = "When to review this plan"
+points = [
+  "At every asthma visit, and at least once a year",
+  "After any asthma attack, emergency visit or course of steroid pills",
+  "If you are often in the yellow zone",
+  "When your inhalers change",
+]

@@ -1,5 +1,6 @@
 import { execSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
+import { buildAsthma } from "./build-asthma.mts";
 import { pruneBlobs } from "./build-clean-blobs.mjs";
 import { buildMedications } from "./build-medications.mts";
 import { buildTS } from "./build-ts.mjs";
@@ -45,6 +46,10 @@ console.log("---------------------------\n");
 
 console.log("-----VALIDATE MEDICATIONS JSON-----");
 validateMedications();
+console.log("---------------------------\n");
+
+console.log("-----BUILD ASTHMA JSON-----");
+buildAsthma();
 console.log("---------------------------\n");
 
 // TYPST

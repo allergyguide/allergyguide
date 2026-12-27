@@ -1,0 +1,11 @@
+{% component asthma_toolkit() %}
+{% set tools = load_data(path="/js/tools_versioning.json") %}
+{% set tool_info = tools.asthma_toolkit %}
+<link rel="preload" href="/toml/asthma.json" as="fetch" crossorigin>
+{% for chunk in tool_info.chunks | default(value=[]) %}<link rel="modulepreload" href="/js/{{ chunk }}">
+{% endfor %}<div class="asthma_toolkit" id="asthma-toolkit-mount">
+<noscript>This tool needs JavaScript.</noscript>
+<p role="status">Loading…</p>
+</div>
+<script type="module" src="/js/{{ tool_info.file }}"></script>
+{% endcomponent asthma_toolkit %}

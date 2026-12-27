@@ -1,0 +1,107 @@
+# =====================================================================
+# ICS DOSE RANGES
+# =====================================================================
+# The only place for low / medium / high. The action plan, the inhaler table and the CTS / GINA comparison all read it.
+# Per steroid, in mcg/day. An inhaler finds its entry through its `drug`, e.g. Symbicort uses budesonide.
+# The tool uses cts, or gina where CTS has no range, or `other` where neither covers the inhaler.
+#
+# cts    Yang CL, et al. Canadian Thoracic Society 2021 Guideline update: Diagnosis and management of asthma in
+#        preschoolers, children and adults. CJRCCSM 2021;5(6):348-361. Table 8
+# gina   GINA 2026, Box 4-2 (12plus and 6to11: low, medium and high daily metered doses, alone or with a LABA)
+#        and Box 11-3 (under6: low doses for 5 and younger)
+# other  names its own `source`. Not shown in the comparison
+#
+# low_min     lowest dose listed, for display only
+# low_max     up to here is low. Leave out when the source doesn't separate low from medium
+# medium_max  up to here is medium, above is high. Same as low_max when there is no medium
+# text        shown in the comparison instead of the numbers above. Without medium_max, it is for display only
+# note        shown under the numbers in the comparison
+#
+# Mometasone is kept per device: for example, 160 in Enerzair is not equal to 160 in Atectura.
+# Age groups: 12plus, 6to11, under6. CTS gives ages 1-5 for under6, with no high dose: above medium_max, the tool warns.
+# GINA Box 11-3 gives only a low dose, so it is display text here and never sets a level
+
+[ics_doses."beclomethasone".12plus]
+cts = { low_max = 200, medium_max = 500, note = "Approved in Canada up to 800" }
+gina = { low_min = 100, low_max = 200, medium_max = 400 }                        # extrafine
+
+[ics_doses."beclomethasone".6to11]
+cts = { low_max = 200, medium_max = 400, note = "Approved in Canada up to 200" }
+gina = { low_min = 50, low_max = 100, medium_max = 200 }                         # extrafine
+
+[ics_doses."beclomethasone".under6]
+cts = { low_max = 100, medium_max = 200, text = "100 / 200 / –", note = "Approved in Canada from age 5" }
+gina = { text = "Low: 50 (from age 5)" }
+
+[ics_doses."budesonide".12plus]
+cts = { low_max = 400, medium_max = 800, note = "Approved in Canada up to 2400" }
+gina = { low_min = 200, low_max = 400, medium_max = 800 }
+
+[ics_doses."budesonide".6to11]
+cts = { low_max = 400, medium_max = 800, note = "Approved in Canada up to 400" }
+gina = { low_min = 100, low_max = 200, medium_max = 400 }
+
+[ics_doses."budesonide".under6]
+gina = { text = "Awaiting systematic review (puffer or DPI)" }
+
+[ics_doses."ciclesonide".12plus]
+cts = { low_max = 200, medium_max = 400, note = "Approved in Canada up to 800" }
+gina = { low_min = 80, low_max = 160, medium_max = 320 }
+
+[ics_doses."ciclesonide".6to11]
+cts = { low_max = 200, medium_max = 400, note = "Approved in Canada up to 200" }
+gina = { low_min = 80, low_max = 80, medium_max = 160 }
+
+[ics_doses."ciclesonide".under6]
+cts = { low_max = 100, medium_max = 200, text = "100 / 200 / –", note = "Not approved in Canada at this age" }
+gina = { text = "Not sufficiently studied" }
+
+[ics_doses."fluticasone furoate".12plus]
+cts = { low_max = 100, medium_max = 100, text = "100 / – / 200", note = "Approved in Canada up to 200" }
+gina = { text = "100 low to medium, 200 medium to high" }
+
+[ics_doses."fluticasone furoate".6to11]
+gina = { text = "50 low to medium, high n/a" }
+
+[ics_doses."fluticasone furoate".under6]
+gina = { text = "Not sufficiently studied" }
+
+[ics_doses."fluticasone propionate".12plus]
+cts = { low_max = 250, medium_max = 500, note = "Approved in Canada up to 2000 (400 up to age 16)" }
+gina = { low_min = 100, low_max = 250, medium_max = 500 }
+
+[ics_doses."fluticasone propionate".6to11]
+cts = { low_max = 200, medium_max = 400, note = "Approved in Canada up to 400" }
+gina = { low_min = 50, low_max = 100, medium_max = 200 }
+
+[ics_doses."fluticasone propionate".under6]
+cts = { low_max = 199, medium_max = 250, text = "<200 / 200-250 / –", note = "Approved in Canada up to 200 at ages 1-4" }
+gina = { text = "Low: 50 (from age 4)" }
+
+[ics_doses."mometasone (Asmanex)".12plus]
+cts = { low_min = 100, low_max = 200, medium_max = 400, note = "Approved in Canada up to 800" }
+gina = { text = "Depends on the device" }
+
+[ics_doses."mometasone (Asmanex)".6to11]
+cts = { low_max = 100, medium_max = 399, text = "100 / 200 to <400 / ≥400", note = "Approved in Canada up to 100" }
+
+[ics_doses."mometasone (Zenhale)".12plus]
+gina = { low_min = 200, medium_max = 400 }
+
+[ics_doses."mometasone (Zenhale)".6to11]
+gina = { medium_max = 100, text = "100 low to medium, 200 high" }
+
+[ics_doses."mometasone (Zenhale)".under6]
+gina = { text = "Low: 100 (from age 5)" }
+
+[ics_doses."mometasone (Atectura)".12plus]
+other = { low_max = 80, medium_max = 160, source = "Kouri 2026 (see YELLOW ZONE): 80 low, 160 medium, 320 high" }
+
+[ics_doses."mometasone (Enerzair)".12plus]
+# Only one strength is sold in Canada, so only 160 = high is sourced
+other = { medium_max = 159, text = "– / – / 160", source = "Enerzair label: 160 comparable to high-dose mometasone/indacaterol (Atectura 320)" }
+
+[ics_doses."fluticasone furoate (Trelegy)".12plus]
+# 100 as medium is a clinician decision: CTS 2021 has 100 as low for Arnuity, GINA 2026 "low to medium".
+# GINA also says inhalers with a LAMA may differ from the ICS alone
+other = { low_max = 99, medium_max = 100, text = "– / 100 / 200", source = "Clinician decision, within GINA 2026 (100 low to medium, 200 medium to high)" }

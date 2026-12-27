@@ -1,0 +1,527 @@
+# Asthma toolkit: every inhaler, its default doses and puff limits.
+# The files in this folder are merged into asthma.json at build time.
+#
+# "BC 2023" = BC Guidelines, Asthma Appendix C: Asthma Medication Table (2023)
+#
+# colour       optional, e.g. colour = "blue". Printed after the name on the handout.
+# mcg          per puff, of the first-named (steroid) component where there is one
+# max_puffs_day  most puffs in one day, maintenance and as needed together. Only for inhalers with a LABA or LAMA,
+#              where the puff count matters. Steroid-only inhalers rely on ics_doses.toml instead
+# smart        true if it can be both maintenance and reliever (SMART)
+# red_zone     optional reliever dose for the red zone. Without it, the handout says to keep using the inhaler.
+#              Salbutamol 100: GINA 2026 Box 9-4, moderate presentation (pMDI + spacer)
+#              Under 6 it stays the same: BC's plan for ages 1-5 (May 2025) gives 5 puffs every 20 minutes
+# default_6to11, default_under6  optional starting dose for that age group, where it differs from default
+# rare         true lists it below the "Less common" header in the menus. That also happens to anything not
+#              approved for the age group (6to11: min_age 12 or higher, under6: min_age 6 or higher)
+# ics_dose     entry in ics_doses.toml to use. Leave out when it is the same as `drug`
+# ics_placeholder  true while its low / medium / high cut-offs are unconfirmed. The page stays a draft until none are left
+
+# =====================================================================
+# INHALERS
+# =====================================================================
+
+[products.ventolin]
+brand = "Ventolin"
+name = "Ventolin 100"
+generic = "salbutamol"
+drug = "salbutamol"
+classes = ["SABA"]
+device = "pMDI"
+mcg = 100
+default = { puffs = [1, 2], freq = "Q4H PRN" }
+default_under6 = { puffs = [
+  2,
+  4,
+], freq = "Q4H PRN" } # BC action plan for ages 1-5 (May 2025)
+red_zone = { puffs = [4, 6], every = "20 to 30 minutes" }
+
+[products.symbicort_200]
+brand = "Symbicort"
+name = "Symbicort 200"
+generic = "budesonide / formoterol"
+drug = "budesonide"
+classes = ["ICS", "LABA"]
+device = "DPI"
+mcg = 200
+min_age = 12
+smart = true
+default = { puffs = [1, 2], freq = "BID" }
+# 8 puffs a day in total, maintenance included: BC 2023, and the Canada table of Kouri 2026.
+# GINA 2026 differs: seek medical care above 12 in 24 hours (as-needed + maintenance). Kouri 2026 also gives 12 for Europe.
+# 6 to 11: GINA 2026, seek care above 8 inhalations in 24 hours. Under 6 and Zenhale under 12: same limit - that's extrapolated
+max_puffs_day = { 12plus = 8, 6to11 = 8, under6 = 8 }
+red_zone = { puffs = [2, 2] }                         # no `every`: taken once
+
+[products.alvesco_200]
+brand = "Alvesco"
+name = "Alvesco 200"
+generic = "ciclesonide"
+drug = "ciclesonide"
+classes = ["ICS"]
+device = "pMDI"
+mcg = 200
+min_age = 6
+default = { puffs = [2, 2], freq = "OD" }
+default_6to11 = { puffs = [
+  1,
+  1,
+], freq = "OD" } # approved in Canada up to 200 mcg/day at this age (CTS 2021)
+
+[products.flovent_50]
+brand = "Flovent"
+name = "Flovent 50"
+generic = "fluticasone propionate"
+drug = "fluticasone propionate"
+classes = ["ICS"]
+device = "pMDI"
+mcg = 50
+min_age = 1                                       # up to 200 mcg/day at ages 1-4 (CTS 2021)
+default = { puffs = [4, 4], freq = "BID" }
+default_under6 = { puffs = [1, 1], freq = "BID" } # low
+
+[products.flovent_125]
+brand = "Flovent"
+name = "Flovent 125"
+generic = "fluticasone propionate"
+drug = "fluticasone propionate"
+classes = ["ICS"]
+device = "pMDI"
+mcg = 125
+min_age = 1                                # up to 200 mcg/day at ages 1-4 (CTS 2021)
+default = { puffs = [1, 1], freq = "BID" }
+
+[products.atectura_160]
+brand = "Atectura"
+name = "Atectura 160/150"
+generic = "mometasone / indacaterol"
+drug = "mometasone (Atectura)"
+classes = ["ICS", "LABA"]
+device = "DPI"
+mcg = 160
+min_age = 12
+default = { puffs = [1, 1], freq = "OD" }
+max_puffs_day = { 12plus = 1 }            # one capsule a day
+
+[products.atectura_320]
+brand = "Atectura"
+name = "Atectura 320/150"
+generic = "mometasone / indacaterol"
+drug = "mometasone (Atectura)"
+classes = ["ICS", "LABA"]
+device = "DPI"
+mcg = 320
+min_age = 12
+default = { puffs = [1, 1], freq = "OD" }
+max_puffs_day = { 12plus = 1 }            # one capsule a day
+
+[products.enerzair]
+brand = "Enerzair"
+name = "Enerzair 160/50/150"
+generic = "mometasone / glycopyrronium / indacaterol"
+drug = "mometasone (Enerzair)"
+classes = ["ICS", "LAMA", "LABA"]
+device = "DPI"
+mcg = 160
+min_age = 18
+default = { puffs = [1, 1], freq = "OD" }
+max_puffs_day = { 12plus = 1 }                        # one capsule a day
+
+[products.trelegy_200]
+brand = "Trelegy"
+name = "Trelegy 200/62.5/25"
+generic = "fluticasone furoate / umeclidinium / vilanterol"
+drug = "fluticasone furoate"
+classes = ["ICS", "LAMA", "LABA"]
+device = "DPI"
+mcg = 200
+min_age = 18
+default = { puffs = [1, 1], freq = "OD" }
+max_puffs_day = { 12plus = 1 }                              # one inhalation a day
+ics_dose = "fluticasone furoate (Trelegy)"
+
+[products.spiriva]
+brand = "Spiriva"
+name = "Spiriva Respimat 2.5"
+generic = "tiotropium"
+drug = "tiotropium"
+classes = ["LAMA"]
+device = "SMI"
+mcg = 2.5
+min_age = 18
+default = { puffs = [2, 2], freq = "OD" }
+max_puffs_day = { 12plus = 2 }
+
+# =====================================================================
+# LESS COMMON INHALERS (rare = true)
+# =====================================================================
+# From BC 2023. Some have been omitted.
+# Relievers list no maximum: BC 2023 says theirs "may be increased in action plan".
+
+[products.ventolin_diskus]
+brand = "Ventolin Diskus"
+name = "Ventolin Diskus 200"
+generic = "salbutamol"
+drug = "salbutamol"
+classes = ["SABA"]
+device = "DPI"
+mcg = 200
+min_age = 6
+rare = true
+default = { puffs = [1, 2], freq = "Q4H PRN" }
+
+[products.bricanyl]
+brand = "Bricanyl"
+name = "Bricanyl 500"
+generic = "terbutaline"
+drug = "terbutaline"
+classes = ["SABA"]
+device = "DPI"
+mcg = 500
+min_age = 6
+rare = true
+default = { puffs = [1, 2], freq = "Q4H PRN" }
+
+[products.qvar_50]
+brand = "Qvar"
+name = "Qvar 50"
+generic = "beclomethasone"
+drug = "beclomethasone"
+classes = ["ICS"]
+device = "pMDI"
+mcg = 50
+min_age = 5
+rare = true
+default = { puffs = [1, 1], freq = "BID" }
+
+[products.qvar_100]
+brand = "Qvar"
+name = "Qvar 100"
+generic = "beclomethasone"
+drug = "beclomethasone"
+classes = ["ICS"]
+device = "pMDI"
+mcg = 100
+min_age = 5
+rare = true
+default = { puffs = [1, 1], freq = "BID" }
+
+[products.pulmicort_100]
+brand = "Pulmicort"
+name = "Pulmicort 100"
+generic = "budesonide"
+drug = "budesonide"
+classes = ["ICS"]
+device = "DPI"
+mcg = 100
+min_age = 6
+rare = true
+default = { puffs = [1, 1], freq = "BID" }
+
+[products.pulmicort_200]
+brand = "Pulmicort"
+name = "Pulmicort 200"
+generic = "budesonide"
+drug = "budesonide"
+classes = ["ICS"]
+device = "DPI"
+mcg = 200
+min_age = 6
+rare = true
+default = { puffs = [1, 1], freq = "BID" }
+
+[products.pulmicort_400]
+brand = "Pulmicort"
+name = "Pulmicort 400"
+generic = "budesonide"
+drug = "budesonide"
+classes = ["ICS"]
+device = "DPI"
+mcg = 400
+min_age = 6
+rare = true
+default = { puffs = [1, 1], freq = "BID" }
+
+[products.alvesco_100]
+brand = "Alvesco"
+name = "Alvesco 100"
+generic = "ciclesonide"
+drug = "ciclesonide"
+classes = ["ICS"]
+device = "pMDI"
+mcg = 100
+min_age = 6
+rare = true
+default = { puffs = [1, 1], freq = "OD" }
+
+[products.arnuity_100]
+brand = "Arnuity"
+name = "Arnuity 100"
+generic = "fluticasone furoate"
+drug = "fluticasone furoate"
+classes = ["ICS"]
+device = "DPI"
+mcg = 100
+min_age = 12
+rare = true
+default = { puffs = [1, 1], freq = "OD" }
+
+[products.arnuity_200]
+brand = "Arnuity"
+name = "Arnuity 200"
+generic = "fluticasone furoate"
+drug = "fluticasone furoate"
+classes = ["ICS"]
+device = "DPI"
+mcg = 200
+min_age = 12
+rare = true
+default = { puffs = [1, 1], freq = "OD" }
+
+[products.flovent_250]
+brand = "Flovent"
+name = "Flovent 250"
+generic = "fluticasone propionate"
+drug = "fluticasone propionate"
+classes = ["ICS"]
+device = "pMDI"
+mcg = 250
+min_age = 1                                # up to 200 mcg/day at ages 1-4 (CTS 2021)
+rare = true
+default = { puffs = [1, 1], freq = "BID" }
+
+[products.flovent_diskus_100]
+brand = "Flovent Diskus"
+name = "Flovent Diskus 100"
+generic = "fluticasone propionate"
+drug = "fluticasone propionate"
+classes = ["ICS"]
+device = "DPI"
+mcg = 100
+min_age = 6
+rare = true
+default = { puffs = [1, 1], freq = "BID" }
+
+[products.flovent_diskus_250]
+brand = "Flovent Diskus"
+name = "Flovent Diskus 250"
+generic = "fluticasone propionate"
+drug = "fluticasone propionate"
+classes = ["ICS"]
+device = "DPI"
+mcg = 250
+min_age = 6
+rare = true
+default = { puffs = [1, 1], freq = "BID" }
+
+[products.flovent_diskus_500]
+brand = "Flovent Diskus"
+name = "Flovent Diskus 500"
+generic = "fluticasone propionate"
+drug = "fluticasone propionate"
+classes = ["ICS"]
+device = "DPI"
+mcg = 500
+min_age = 6
+rare = true
+default = { puffs = [1, 1], freq = "BID" }
+
+[products.asmanex_100]
+brand = "Asmanex"
+name = "Asmanex 100"
+generic = "mometasone"
+drug = "mometasone (Asmanex)"
+classes = ["ICS"]
+device = "DPI"
+mcg = 100
+min_age = 6
+rare = true
+default = { puffs = [1, 1], freq = "OD" }
+
+[products.asmanex_200]
+brand = "Asmanex"
+name = "Asmanex 200"
+generic = "mometasone"
+drug = "mometasone (Asmanex)"
+classes = ["ICS"]
+device = "DPI"
+mcg = 200
+min_age = 6
+rare = true
+default = { puffs = [1, 1], freq = "OD" }
+
+[products.asmanex_400]
+brand = "Asmanex"
+name = "Asmanex 400"
+generic = "mometasone"
+drug = "mometasone (Asmanex)"
+classes = ["ICS"]
+device = "DPI"
+mcg = 400
+min_age = 6
+rare = true
+default = { puffs = [1, 1], freq = "OD" }
+
+[products.symbicort_100]
+brand = "Symbicort"
+name = "Symbicort 100"
+generic = "budesonide / formoterol"
+drug = "budesonide"
+classes = ["ICS", "LABA"]
+device = "DPI"
+mcg = 100
+min_age = 12
+rare = true
+default = { puffs = [1, 2], freq = "BID" }
+max_puffs_day = { 12plus = 8, 6to11 = 8, under6 = 8 } # Not marked smart: BC 2023 notes as-needed use was studied with 200
+
+[products.breo_100]
+brand = "Breo"
+name = "Breo 100/25"
+generic = "fluticasone furoate / vilanterol"
+drug = "fluticasone furoate"
+classes = ["ICS", "LABA"]
+device = "DPI"
+mcg = 100
+min_age = 18
+rare = true
+default = { puffs = [1, 1], freq = "OD" }
+max_puffs_day = { 12plus = 1 }               # one inhalation a day
+
+[products.breo_200]
+brand = "Breo"
+name = "Breo 200/25"
+generic = "fluticasone furoate / vilanterol"
+drug = "fluticasone furoate"
+classes = ["ICS", "LABA"]
+device = "DPI"
+mcg = 200
+min_age = 18
+rare = true
+default = { puffs = [1, 1], freq = "OD" }
+max_puffs_day = { 12plus = 1 }               # one inhalation a day
+
+[products.advair_125]
+brand = "Advair"
+name = "Advair 125/25"
+generic = "fluticasone propionate / salmeterol"
+drug = "fluticasone propionate"
+classes = ["ICS", "LABA"]
+device = "pMDI"
+mcg = 125
+min_age = 12
+rare = true
+default = { puffs = [2, 2], freq = "BID" }
+max_puffs_day = { 12plus = 4 }
+
+[products.advair_250]
+brand = "Advair"
+name = "Advair 250/25"
+generic = "fluticasone propionate / salmeterol"
+drug = "fluticasone propionate"
+classes = ["ICS", "LABA"]
+device = "pMDI"
+mcg = 250
+min_age = 12
+rare = true
+default = { puffs = [2, 2], freq = "BID" }
+max_puffs_day = { 12plus = 4 }
+
+[products.advair_diskus_100]
+brand = "Advair Diskus"
+name = "Advair Diskus 100/50"
+generic = "fluticasone propionate / salmeterol"
+drug = "fluticasone propionate"
+classes = ["ICS", "LABA"]
+device = "DPI"
+mcg = 100
+min_age = 6
+rare = true
+default = { puffs = [1, 1], freq = "BID" }
+max_puffs_day = { 12plus = 2, 6to11 = 2 }       # ages 6-11: 1 inhalation BID is the only dose listed
+
+[products.advair_diskus_250]
+brand = "Advair Diskus"
+name = "Advair Diskus 250/50"
+generic = "fluticasone propionate / salmeterol"
+drug = "fluticasone propionate"
+classes = ["ICS", "LABA"]
+device = "DPI"
+mcg = 250
+min_age = 12
+rare = true
+default = { puffs = [1, 1], freq = "BID" }
+max_puffs_day = { 12plus = 2 }
+
+[products.advair_diskus_500]
+brand = "Advair Diskus"
+name = "Advair Diskus 500/50"
+generic = "fluticasone propionate / salmeterol"
+drug = "fluticasone propionate"
+classes = ["ICS", "LABA"]
+device = "DPI"
+mcg = 500
+min_age = 12
+rare = true
+default = { puffs = [1, 1], freq = "BID" }
+max_puffs_day = { 12plus = 2 }
+
+[products.zenhale_100]
+brand = "Zenhale"
+name = "Zenhale 100/5"
+generic = "mometasone / formoterol"
+drug = "mometasone (Zenhale)"
+classes = ["ICS", "LABA"]
+device = "pMDI"
+mcg = 100
+min_age = 12
+smart = true
+red_zone = { puffs = [2, 2] }
+rare = true
+default = { puffs = [2, 2], freq = "BID" }
+# 8 is over the labelled 4 (20 mcg formoterol) on purpose, for SMART. 8 puffs = 40 mcg formoterol, under the 54 mcg
+# delivered (72 mcg metered) in a single day that GINA 2026 accepts for budesonide-formoterol. GINA extends that to
+# beclometasone-formoterol. Applying it to mometasone-formoterol is our extrapolation.
+max_puffs_day = { 12plus = 8, 6to11 = 8, under6 = 8 }
+
+[products.zenhale_200]
+brand = "Zenhale"
+name = "Zenhale 200/5"
+generic = "mometasone / formoterol"
+drug = "mometasone (Zenhale)"
+classes = ["ICS", "LABA"]
+device = "pMDI"
+mcg = 200
+min_age = 12
+smart = true                                          # GINA 2026: mometasone-formoterol "may be suitable" for SMART but has not been studied
+red_zone = { puffs = [2, 2] }
+rare = true
+default = { puffs = [2, 2], freq = "BID" }
+max_puffs_day = { 12plus = 8, 6to11 = 8, under6 = 8 } # over the labelled 4 on purpose: see Zenhale 100
+
+[products.atectura_80]
+brand = "Atectura"
+name = "Atectura 80/150"
+generic = "mometasone / indacaterol"
+drug = "mometasone (Atectura)"
+classes = ["ICS", "LABA"]
+device = "DPI"
+mcg = 80
+min_age = 12
+rare = true
+default = { puffs = [1, 1], freq = "OD" }
+max_puffs_day = { 12plus = 1 }            # one capsule a day
+
+[products.trelegy_100]
+brand = "Trelegy"
+name = "Trelegy 100/62.5/25"
+generic = "fluticasone furoate / umeclidinium / vilanterol"
+drug = "fluticasone furoate"
+classes = ["ICS", "LAMA", "LABA"]
+device = "DPI"
+mcg = 100
+min_age = 18
+rare = true
+default = { puffs = [1, 1], freq = "OD" }
+max_puffs_day = { 12plus = 1 }                              # one inhalation a day
+ics_dose = "fluticasone furoate (Trelegy)"

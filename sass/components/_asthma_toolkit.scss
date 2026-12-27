@@ -1,0 +1,651 @@
+@use "../core/variables" as v;
+@use "../core/typography" as t;
+@use "../core/mixins" as m;
+
+.asthma_toolkit {
+  font-size: t.$core-font-size-sm;
+
+  // The app page has no side padding on phones
+  @media (max-width: 48rem) {
+    padding-inline: v.$core-space-sm;
+  }
+
+  ul,
+  ol {
+    margin: 0;
+    padding-left: v.$core-space-md;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  // The theme sizes these for article text
+  p,
+  ul,
+  ol,
+  li,
+  label,
+  strong {
+    font-size: inherit;
+  }
+
+  // The theme removes the arrow (matching its selector's specificity)
+  select:not([multiple]):not([size]) {
+    padding-right: v.$core-space-2xs;
+    appearance: auto;
+  }
+
+  // A segmented switch: the open tab sits as a raised block on a tinted track
+  .at-tabs {
+    display: inline-flex;
+    gap: v.$core-space-3xs;
+    margin-bottom: v.$core-space-md;
+    padding: v.$core-space-3xs;
+    border-radius: v.$core-space-xs;
+    background: v.$core-color-border;
+
+    button {
+      margin: 0;
+      padding: v.$core-space-xs v.$core-space-md;
+      border: 0.0625rem solid transparent;
+      border-radius: 0.375rem;
+      background: transparent;
+      color: v.$core-color-ink-muted;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+
+      &:hover {
+        color: v.$core-color-ink;
+      }
+
+      &:focus-visible {
+        @include m.core-focus;
+      }
+
+      &[aria-selected="true"] {
+        border-color: v.$core-color-ink-muted;
+        background: v.$core-color-bg;
+        color: v.$core-color-ink;
+      }
+    }
+  }
+
+  .at-inhalers {
+    display: grid;
+    gap: v.$core-space-xs;
+    min-width: 0;
+
+    input {
+      max-width: 24rem;
+    }
+  }
+
+  .at-compare summary {
+    padding: v.$core-space-2xs 0;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:focus-visible {
+      @include m.core-focus;
+    }
+  }
+  .at-table {
+    // Too narrow for every column: the table scrolls in its own box, and its header sticks to that box.
+    // From "lg" up the page scrolls, and the header sticks to the window.
+    max-height: 80vh;
+    overflow: auto;
+
+    @include m.core-mq("lg") {
+      max-height: none;
+      overflow: visible;
+    }
+
+    &:focus-visible {
+      @include m.core-focus;
+    }
+
+    table {
+      width: 100%;
+      min-width: 46rem;
+      margin: 0;
+      border-collapse: collapse;
+      font-size: inherit;
+    }
+
+    th,
+    td {
+      padding: v.$core-space-2xs v.$core-space-xs;
+      border: 0;
+      background: transparent;
+      color: v.$core-color-ink;
+      font-size: inherit;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: v.$core-color-bg;
+      // A collapsed border scrolls away with the rows, so draw the line as a shadow
+      // The second one hides a sliver of the row passing above the header
+      box-shadow:
+        inset 0 -0.125rem v.$core-color-ink-muted,
+        0 -0.25rem v.$core-color-bg;
+    }
+
+    // The theme stripes every second row, which breaks up brands
+    tr:nth-child(n) {
+      background: transparent;
+    }
+
+    // One line between brands, none between strengths of a brand
+    tbody {
+      border-top: 0.0625rem solid v.$core-color-border;
+    }
+
+    .at-meta {
+      display: block;
+    }
+
+    .at-table-group th {
+      background: v.$core-color-border;
+    }
+  }
+
+  .at-resources {
+    display: grid;
+    gap: v.$core-space-lg;
+    max-width: 45rem;
+
+    h2 {
+      margin: 0 0 v.$core-space-xs;
+      font-size: t.$core-font-size-md;
+    }
+
+    a {
+      font-weight: 600;
+    }
+  }
+
+  .at-links {
+    display: grid;
+    gap: v.$core-space-sm;
+    padding: 0;
+    list-style: none;
+  }
+
+  .at-cols {
+    display: grid;
+    align-items: start;
+    gap: v.$core-space-sm;
+    margin-top: v.$core-space-sm;
+
+    @include m.core-mq("lg") {
+      grid-template-columns: 5fr 5fr minmax(13rem, 3fr);
+    }
+  }
+
+  .at-side,
+  .at-col-body {
+    display: grid;
+    gap: v.$core-space-sm;
+    min-width: 0;
+  }
+
+  .at-col-body {
+    padding: v.$core-space-sm;
+  }
+
+  .at-side .at-actions button {
+    flex: 1 1 auto;
+    margin: 0;
+  }
+
+  .at-summary {
+    display: grid;
+    gap: v.$core-space-3xs;
+  }
+
+  .at-line {
+    display: grid;
+    gap: v.$core-space-2xs;
+    padding: v.$core-space-2xs 0;
+
+    > .at-meta,
+    .at-line-body {
+      margin: 0;
+      padding-inline-start: 1.5rem; // under the label, past the checkbox
+    }
+  }
+
+  .at-line-body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: v.$core-space-xs;
+  }
+
+  .at-preview {
+    display: grid;
+    gap: v.$core-space-xs;
+    margin-top: v.$core-space-xl;
+
+    h2 {
+      margin: 0;
+      font-size: t.$core-font-size-md;
+    }
+  }
+
+  // Paper: black on white in both themes, like the PDF
+  .at-sheet {
+    padding: v.$core-space-md;
+    border: 0.0625rem solid #ccc;
+    background: #fff;
+    color: #000;
+    color-scheme: light;
+
+    @media (max-width: 48rem) {
+      padding: v.$core-space-xs;
+    }
+
+    // The theme colours each of these itself
+    p,
+    ul,
+    ol,
+    li,
+    table,
+    thead,
+    tbody,
+    tr,
+    th,
+    td,
+    strong,
+    em,
+    h3,
+    h4,
+    textarea {
+      border-color: #5a5a5a;
+      color: inherit;
+    }
+  }
+
+  .at-page2 {
+    display: grid;
+    gap: v.$core-space-sm v.$core-space-lg;
+
+    @include m.core-mq("md") {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    h3 {
+      margin: v.$core-space-sm 0 v.$core-space-2xs;
+      border-bottom: 0.0625rem solid #000;
+      font-size: t.$core-font-size-md;
+    }
+
+    .at-checklist {
+      padding-inline-start: v.$core-space-md;
+      list-style: "\2610  ";
+    }
+  }
+
+  .at-qr {
+    display: block;
+    width: 8rem;
+    margin: v.$core-space-xs 0;
+    fill: #000;
+  }
+
+  .at-sheet-title {
+    font-size: t.$core-font-size-lg;
+    font-weight: 700;
+  }
+
+  .at-meta,
+  p.at-meta {
+    color: v.$core-color-ink-muted;
+    font-size: t.$core-font-size-xs;
+    font-weight: 400;
+  }
+
+  .at-topbar,
+  .at-addons,
+  .at-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: v.$core-space-xs v.$core-space-sm;
+  }
+
+  .at-topbar {
+    justify-content: space-between;
+  }
+
+  .at-ages button,
+  .at-preset {
+    margin: 0;
+    font: inherit;
+    border: 0.0625rem solid v.$core-color-ink-muted;
+    border-radius: v.$core-space-2xs;
+    background: transparent;
+    color: v.$core-color-ink;
+    cursor: pointer;
+
+    &:hover {
+      border-color: v.$core-color-primary;
+    }
+
+    &:focus-visible {
+      @include m.core-focus;
+    }
+
+    &[aria-pressed="true"] {
+      border-color: v.$core-color-primary;
+      background: v.$core-color-primary;
+      color: v.$core-color-on-primary;
+
+      .at-meta,
+      .at-age-tag {
+        color: inherit;
+      }
+    }
+  }
+
+  .at-ages,
+  .at-history {
+    flex: none;
+  }
+
+  .at-history {
+    display: flex;
+
+    button {
+      padding: v.$core-space-xs;
+    }
+  }
+
+  .at-ages {
+    display: flex;
+    gap: v.$core-space-2xs;
+
+    button {
+      padding: v.$core-space-xs v.$core-space-sm;
+      font-weight: 600;
+    }
+  }
+
+  .at-presets {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+    gap: v.$core-space-xs;
+  }
+
+  .at-preset {
+    display: grid;
+    align-content: start;
+    gap: v.$core-space-3xs;
+    padding: v.$core-space-xs v.$core-space-sm;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .at-preset-name {
+    font-weight: 600;
+  }
+
+  .at-age-tag,
+  .at-placeholder {
+    padding: 0 v.$core-space-2xs;
+    border: 0.0625rem solid currentcolor;
+    border-radius: v.$core-space-2xs;
+    font-size: t.$core-font-size-xs;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .at-section {
+    display: grid;
+    gap: v.$core-space-xs;
+    padding-top: v.$core-space-sm;
+    border-top: 0.0625rem solid v.$core-color-ink-muted;
+
+    h3 {
+      margin: 0;
+      font-size: t.$core-font-size-md;
+    }
+  }
+
+  .at-section:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .at-oral {
+    display: grid;
+    gap: v.$core-space-3xs;
+
+    .core-input {
+      width: 100%;
+    }
+  }
+
+  .at-items {
+    display: grid;
+    gap: v.$core-space-xs;
+    padding: 0;
+    list-style: none;
+  }
+
+  .at-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: v.$core-space-xs;
+    margin: 0;
+    padding: v.$core-space-xs;
+    border-radius: v.$core-space-2xs;
+    background: v.$core-color-surface;
+  }
+
+  .core-input {
+    width: auto;
+    margin: 0;
+    padding: v.$core-space-2xs v.$core-space-xs;
+    font-size: t.$core-font-size-sm;
+    border-color: v.$core-color-ink-muted;
+
+    option {
+      background: v.$core-color-bg;
+      color: v.$core-color-ink;
+    }
+  }
+
+  .at-product {
+    flex: 1 1 11rem;
+    font-weight: 600;
+  }
+
+  .at-dose {
+    display: inline-flex;
+    align-items: center;
+    gap: v.$core-space-2xs;
+  }
+
+  .at-puffs {
+    width: 4rem;
+  }
+
+  .at-check {
+    display: inline-flex;
+    align-items: center;
+    gap: v.$core-space-2xs;
+    margin: 0;
+    cursor: pointer;
+
+    input {
+      margin: 0;
+    }
+  }
+
+  .at-remove {
+    min-width: 1.75rem;
+    min-height: 1.75rem;
+    margin: 0 0 0 auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: v.$core-color-ink-muted;
+    font-size: t.$core-font-size-lg;
+    cursor: pointer;
+
+    &:hover {
+      color: v.$core-color-red;
+    }
+
+    &:focus-visible {
+      @include m.core-focus;
+    }
+  }
+
+  .at-small {
+    margin: 0;
+    padding: v.$core-space-xs v.$core-space-sm;
+  }
+
+  .at-warnings {
+    padding: v.$core-space-xs v.$core-space-sm v.$core-space-xs v.$core-space-lg;
+    border-radius: v.$core-space-2xs;
+    background: v.$core-color-red-light;
+  }
+
+  .at-error {
+    color: v.$core-color-red;
+    font-weight: 600;
+  }
+
+  .at-zones {
+    display: grid;
+    gap: v.$core-space-sm;
+    margin-top: v.$core-space-xs;
+
+    @include m.core-mq("md") {
+      grid-template-columns: 36fr 36fr 28fr; // as in pdf.ts
+
+      > * {
+        min-width: 0;
+      }
+    }
+  }
+
+  // The same colours as the PDF in both themes
+  .at-zone,
+  .at-col {
+    --zone: rgb(30 110 60);
+    --zone-ink: #fff;
+
+    display: block; // the theme lays sections out in a row
+    border: 0.125rem solid var(--zone);
+    border-radius: v.$core-space-2xs;
+    min-width: 0;
+
+    .at-zone-title {
+      margin: 0;
+      padding: v.$core-space-xs v.$core-space-sm;
+      background: var(--zone);
+      color: var(--zone-ink);
+
+      p {
+        color: inherit;
+      }
+
+      h2 {
+        margin: 0;
+        color: var(--zone-ink) !important; // the theme's heading colour wins otherwise
+        font-size: t.$core-font-size-md;
+      }
+    }
+  }
+
+  .at-zone {
+    h3 {
+      margin: 0;
+      color: inherit;
+      font-size: t.$core-font-size-md;
+    }
+
+    h4 {
+      margin: v.$core-space-sm 0 v.$core-space-2xs;
+      font-size: t.$core-font-size-sm;
+      text-decoration: underline;
+    }
+
+    table {
+      width: 100%;
+      margin: 0;
+      border-collapse: collapse;
+      font-size: inherit;
+    }
+
+    th,
+    td {
+      padding: v.$core-space-2xs v.$core-space-xs;
+      border: 0.0625rem solid #5a5a5a;
+      background: transparent;
+      font-size: inherit;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    // The theme stripes every second row
+    tr:nth-child(n) {
+      background: transparent;
+    }
+
+    .at-group th {
+      background: #e1e1e1;
+    }
+
+    textarea {
+      width: 100%;
+      margin: v.$core-space-2xs 0 0;
+      padding: v.$core-space-2xs v.$core-space-xs;
+      border: 0.0625rem dashed #5a5a5a;
+      border-radius: v.$core-space-3xs;
+      background: transparent;
+      font: inherit;
+      field-sizing: content;
+      resize: vertical;
+
+      &:focus {
+        @include m.core-focus;
+      }
+    }
+  }
+
+  .at-zone-yellow,
+  .at-col-yellow {
+    --zone: rgb(250 204 60);
+    --zone-ink: #000;
+  }
+
+  .at-zone-red,
+  .at-col-red {
+    --zone: rgb(176 28 28);
+  }
+
+  .at-zone-body {
+    padding: 0 v.$core-space-sm v.$core-space-sm;
+  }
+
+  .at-generic {
+    display: block;
+    white-space: pre-line; // one ingredient per line
+    font-size: t.$core-font-size-xs;
+    line-height: 1.3;
+  }
+}
