@@ -1,6 +1,10 @@
-import { cpSync, existsSync, mkdirSync, rmSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { resolve } from "node:path";
 import { createClient } from "@supabase/supabase-js";
+import {
+	FormularySchema,
+	NonBenefitSchema,
+} from "../_ts/bc_coverage/schema.ts";
 import { ENV_VARS } from "./build-config.mjs";
 
 interface GitHubTreeItem {
@@ -37,6 +41,25 @@ export function copyLegacyJS() {
 		console.error("Failed to copy legacy JS files:", error);
 		process.exit(1);
 	}
+}
+
+/**
+ * Validates the BC coverage snapshot from `secure_assets/` and copies it to `static/`, where the
+ * public tool reads it. Throws (failing the build) if a file is missing, invalid or mismatched.
+ */
+export function copyBcCoverage() {
+	const src = resolve("secure_assets/bc_coverage");
+	const read = (file: string) =>
+		JSON.parse(readFileSync(resolve(src, file), "utf-8"));
+	const formulary = FormularySchema.parse(read("formulary.json"));
+	const nonBenefit = NonBenefitSchema.parse(read("non_benefit.json"));
+	if (formulary.asOf !== nonBenefit.asOf) {
+		throw new Error(
+			`BC coverage files are from different dates: ${formulary.asOf} and ${nonBenefit.asOf}`,
+		);
+	}
+	cpSync(src, resolve("static/tool_assets/bc_coverage"), { recursive: true });
+	console.log(`Copied BC coverage data as of ${formulary.asOf}`);
 }
 
 /**

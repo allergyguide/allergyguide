@@ -210,4 +210,13 @@ await fetchSecureFile(
 	"shared-tool-assets/brand_foods.json",
 	"shared-tool-assets",
 );
+console.log("\nFetching bc_coverage...");
+for (const file of ["formulary.json", "non_benefit.json"]) {
+	await fetchSecureFile(
+		ENV_VARS.GITHUB_TOKEN,
+		ENV_VARS.GITHUB_REPO,
+		`bc_coverage/${file}`,
+		"bc_coverage",
+	);
+}
 console.log("---------------------------\n");

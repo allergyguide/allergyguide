@@ -1,0 +1,8 @@
+{% component bc_coverage() %}
+{% set tools = load_data(path="/js/tools_versioning.json") %}
+<div class="bc_coverage" id="bc-coverage-mount">
+	<noscript>This tool needs JavaScript.</noscript>
+	<p role="status">Loading coverage data…</p>
+</div>
+<script type="module" src="/js/{{ tools.bc_coverage.file }}"></script>
+{% endcomponent bc_coverage %}

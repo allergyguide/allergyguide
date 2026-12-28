@@ -1,0 +1,166 @@
+{
+	"ingredients": [
+		"AZELASTINE/FLUTICASONE",
+		"BECLOMETHASONE DIPROPIONATE",
+		"BENRALIZUMAB",
+		"BILASTINE",
+		"BUDESONIDE",
+		"BUDESONIDE/FORMOTEROL FUMARATE",
+		"CETIRIZINE HCL",
+		"CICLESONIDE",
+		"DESLORATADINE",
+		"DUPILUMAB",
+		"EPINEPHRINE",
+		"FEXOFENADINE HCL",
+		"FLUTICASONE PROPION/SALMETEROL",
+		"FLUTICASONE PROPIONATE",
+		"ICATIBANT ACETATE",
+		"LANADELUMAB",
+		"LORATADINE",
+		"MEPOLIZUMAB",
+		"MOMETASONE FUROATE",
+		"MONTELUKAST SODIUM",
+		"OLOPATADINE HCL/MOMETASONE",
+		"OMALIZUMAB",
+		"PIMECROLIMUS",
+		"RUPATADINE FUMARATE",
+		"SALBUTAMOL SULPHATE",
+		"TACROLIMUS",
+		"TEZEPELUMAB",
+		"TRIAMCINOLONE ACETONIDE"
+	],
+	"packs": {
+		"00509558": {
+			"label": "auto-injector",
+			"units": "1"
+		},
+		"00578657": {
+			"label": "auto-injector",
+			"units": "1"
+		},
+		"00851752": {
+			"label": "200-dose inhaler",
+			"units": "200"
+		},
+		"00851760": {
+			"label": "200-dose inhaler",
+			"units": "200"
+		},
+		"00852074": {
+			"label": "200-dose inhaler",
+			"units": "200"
+		},
+		"02172712": {
+			"label": "200-dose spray",
+			"units": "200"
+		},
+		"02213834": {
+			"label": "120-dose spray",
+			"units": "120"
+		},
+		"02237245": {
+			"label": "60-dose inhaler",
+			"units": "60"
+		},
+		"02237246": {
+			"label": "60-dose inhaler",
+			"units": "60"
+		},
+		"02237247": {
+			"label": "60-dose inhaler",
+			"units": "60"
+		},
+		"02238796": {
+			"label": "200-dose spray",
+			"units": "200"
+		},
+		"02241003": {
+			"label": "120-dose spray",
+			"units": "120"
+		},
+		"02241497": {
+			"label": "200-dose inhaler",
+			"units": "200"
+		},
+		"02244291": {
+			"label": "120-dose inhaler",
+			"units": "120"
+		},
+		"02245126": {
+			"label": "120-dose inhaler",
+			"units": "120"
+		},
+		"02245127": {
+			"label": "120-dose inhaler",
+			"units": "120"
+		},
+		"02245386": {
+			"label": "120-dose inhaler",
+			"units": "120"
+		},
+		"02294745": {
+			"label": "120-dose spray",
+			"units": "120"
+		},
+		"02326450": {
+			"label": "200-dose inhaler",
+			"units": "200"
+		},
+		"02403587": {
+			"label": "140-dose spray",
+			"units": "140"
+		},
+		"02419858": {
+			"label": "200-dose inhaler",
+			"units": "200"
+		},
+		"02437635": {
+			"label": "120-dose spray",
+			"units": "120"
+		},
+		"02449811": {
+			"label": "140-dose spray",
+			"units": "140"
+		},
+		"02467895": {
+			"label": "60-dose inhaler",
+			"units": "60"
+		},
+		"02467909": {
+			"label": "60-dose inhaler",
+			"units": "60"
+		},
+		"02467917": {
+			"label": "60-dose inhaler",
+			"units": "60"
+		},
+		"02470365": {
+			"label": "2 mL syringe",
+			"units": "2"
+		},
+		"02473232": {
+			"label": "1 mL syringe",
+			"units": "1"
+		},
+		"02474522": {
+			"label": "30-dose inhaler",
+			"units": "30"
+		},
+		"02475863": {
+			"label": "140-dose spray",
+			"units": "140"
+		},
+		"02496135": {
+			"label": "1 mL pen",
+			"units": "1"
+		},
+		"02501244": {
+			"label": "30-capsule pack",
+			"units": "30"
+		},
+		"02510049": {
+			"label": "2 mL pen",
+			"units": "2"
+		}
+	}
+}

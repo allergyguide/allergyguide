@@ -4,5 +4,6 @@
 	"signup": "0.4.2",
 	"account": "0.1.0",
 	"medications": "0.3.2",
-	"genetics_reference": "0.2.1"
+	"genetics_reference": "0.2.1",
+	"bc_coverage": "0.1.0"
 }

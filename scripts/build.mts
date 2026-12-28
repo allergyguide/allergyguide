@@ -4,7 +4,11 @@ import { pruneBlobs } from "./build-clean-blobs.mjs";
 import { buildMedications } from "./build-medications.mts";
 import { buildTS } from "./build-ts.mjs";
 import { compileTypst, loadTypstBinary } from "./build-typ.mjs";
-import { copyLegacyJS, verifyUsersData } from "./build-utils.mjs";
+import {
+	copyBcCoverage,
+	copyLegacyJS,
+	verifyUsersData,
+} from "./build-utils.mjs";
 import { validateMedications } from "./build-validate-medications.mts";
 
 // ==========================================
@@ -45,6 +49,10 @@ console.log("---------------------------\n");
 
 console.log("-----VALIDATE MEDICATIONS JSON-----");
 validateMedications();
+console.log("---------------------------\n");
+
+console.log("-----VALIDATE AND COPY BC COVERAGE DATA-----");
+copyBcCoverage();
 console.log("---------------------------\n");
 
 // TYPST
