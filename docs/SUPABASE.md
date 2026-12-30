@@ -59,7 +59,7 @@ npx tsx _internal-tools/users.ts revoke <email>   # deletes the account and its 
 
 - Each user needs `user_configs/<uuid>_config.json` in the private repo.
 - A lost password can't be recovered, because the vault key is derived from it. `reset` deletes the account and re-invites the email, so the user starts with an empty vault and gets a **new UUID**.
-- Invite links are single-use. If someone opens one and doesn't finish, run `invite` again.
+- Invite links are single-use. The email links to `/signup#token_hash=...`, and the token is only spent when the person clicks **Continue** there, because sometimes mail scanners (i.e. hospital or university emails) open links before the recipient does. Don't switch `templates/invite.html` back to `{{ .ConfirmationURL }}`. If someone clicks Continue and doesn't finish, run `invite` again.
 - `--local` targets the local stack, and the invite email lands in Mailpit. `--redirect=http://localhost:8888/signup` sends a production invite to a local `npm run serve`.
 
 ## Changing the database or auth settings

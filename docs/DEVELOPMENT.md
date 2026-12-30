@@ -194,7 +194,7 @@ This application uses an invite-only onboarding process managed through Supabase
 
 1. **Administrator Invitation:** Run `npx tsx _internal-tools/users.ts invite <email>`. It sends the invite and writes and commits `{user_uuid}_config.json` in the private repository. Push that repo and redeploy. `users.ts` also handles `list`, `reset` and `revoke`; see `docs/SUPABASE.md`.
 2. **Configuration:** Edit the user's `{user_uuid}_config.json` to provision their assets and tools.
-3. **User Onboarding:** User clicks the invite link, sets their password locally at `/signup/`, and the client handles deriving the Supabase auth credential and encryption metadata.
+3. **User Onboarding:** User clicks the invite link, then **Continue** on `/signup/`, sets their password locally at `/signup/`, and the client handles deriving the Supabase auth credential and encryption metadata.
 
 ---
 

@@ -1,5 +1,9 @@
 // _ts/signup.ts
-import { createClient, type Session } from "@supabase/supabase-js";
+import {
+	createClient,
+	isAuthRetryableFetchError,
+	type Session,
+} from "@supabase/supabase-js";
 import { html, nothing, render, type TemplateResult } from "lit-html";
 import {
 	SETUP_ALREADY_COMPLETE_MESSAGE,
@@ -14,10 +18,16 @@ const mountNode = document.getElementById("signup-mount");
 
 type OnboardingState =
 	| "LOADING"
+	| "CONFIRM"
 	| "ALREADY_SETUP"
 	| "SETUP"
 	| "SUCCESS"
 	| "ERROR";
+
+// Invite links carry the single-use token here, so only a click on Continue spends it, not a mail scanner opening the link
+const inviteTokenHash = new URLSearchParams(window.location.hash.slice(1)).get(
+	"token_hash",
+);
 
 let currentState: OnboardingState = "LOADING";
 let userEmail = "";
@@ -118,6 +128,31 @@ const loadingTemplate = () => html`
     <div class="signup-card loading-state" role="status">
       <div class="spinner" aria-hidden="true"></div>
       <p>Verifying your invite link…</p>
+    </div>
+  </div>
+`;
+
+const confirmTemplate = () => html`
+  <div class="signup-container">
+    <div class="signup-card center-text">
+      <h3>Welcome to allergyguide.ca</h3>
+      <p>Continue to confirm your email and set your password.</p>
+      ${
+				errorMessage
+					? html`<div class="error-message" role="alert">${errorMessage}</div>`
+					: nothing
+			}
+      <div class="signup-actions">
+        <button
+          type="button"
+          id="btn-continue"
+          class="core-btn core-btn-primary"
+          ?disabled=${isProcessing}
+          @click=${handleConfirm}
+        >
+          ${isProcessing ? "Verifying…" : "Continue"}
+        </button>
+      </div>
     </div>
   </div>
 `;
@@ -293,6 +328,9 @@ function updateUI() {
 		case "LOADING":
 			content = loadingTemplate();
 			break;
+		case "CONFIRM":
+			content = confirmTemplate();
+			break;
 		case "ALREADY_SETUP":
 			content = alreadySetupTemplate();
 			break;
@@ -338,7 +376,50 @@ async function processSession(session: Session) {
 	}
 }
 
+async function handleConfirm() {
+	if (!inviteTokenHash || isProcessing) return;
+	errorMessage = "";
+	isProcessing = true;
+	updateUI();
+
+	const { error } = await supabase.auth.verifyOtp({
+		token_hash: inviteTokenHash,
+		type: "invite",
+	});
+	isProcessing = false;
+
+	if (isAuthRetryableFetchError(error)) {
+		// The token may be unspent, so let them try again
+		errorMessage =
+			"Could not reach the server. Check your connection and try again.";
+		updateUI();
+		return;
+	}
+
+	// The token is spent: drop it so a refresh resumes from the session
+	window.history.replaceState(null, "", window.location.pathname);
+
+	if (error) {
+		currentState = "ERROR";
+		errorMessage =
+			"This invite link has expired or was already used. Please ask for a new one.";
+		updateUI();
+		return;
+	}
+	await resumeFromSession();
+}
+
 export async function initializeInviteReceiver() {
+	if (inviteTokenHash) {
+		currentState = "CONFIRM";
+		updateUI();
+		return;
+	}
+	await resumeFromSession();
+}
+
+async function resumeFromSession() {
+	currentState = "LOADING";
 	updateUI();
 
 	// 1. Actively grab the session (Handles both fresh URL hashes AND Refreshes)
