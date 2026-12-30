@@ -47,6 +47,8 @@ supabase config diff     # read-only preview
 supabase config push     # shows the diff and asks before writing
 ```
 
+`config diff` can miss email template changes: on CLI 3.8.0 it reported no differences for an edited `templates/invite.html`, while `config push` listed it. After editing a template, go by the preview that `config push` shows before you confirm.
+
 Avoid changing auth settings in the dashboard. If you do, run `supabase config pull` to stay in sync.
 
 ## Security checks
